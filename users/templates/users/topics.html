@@ -1,0 +1,160 @@
+{% extends 'users/base.html' %}
+{% load static %}
+
+{% block title %}Public Participation Topics - AICitizen{% endblock %}
+
+{% block meta_description %}View and participate in current public participation topics and discussions.{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <!-- Header -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-white mb-2">Public Participation Topics</h1>
+        <p class="text-gray-400">Engage with current and upcoming public participation initiatives</p>
+    </div>
+
+    <!-- Active Topics Section -->
+    <div class="mb-12">
+        <h2 class="text-2xl font-semibold text-white mb-4 flex items-center">
+            <i class="fas fa-clock text-green-500 mr-2"></i>
+            Active Topics
+        </h2>
+        {% if active_topics %}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for topic in active_topics %}
+                    <div class="bg-gray-800 rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300">
+                        <div class="p-6">
+                            <div class="flex justify-between items-start mb-4">
+                                <span class="px-3 py-1 text-sm font-semibold text-green-500 bg-green-900/30 rounded-full">
+                                    Active
+                                </span>
+                                <span class="text-sm text-gray-400">
+                                    Ends in {{ topic.get_remaining_days }} days
+                                </span>
+                            </div>
+                            <h3 class="text-xl font-semibold text-white mb-2">{{ topic.title }}</h3>
+                            <p class="text-gray-400 text-sm mb-4">{{ topic.description|truncatewords:30 }}</p>
+                            <div class="flex flex-wrap gap-2 mb-4">
+                                <span class="px-2 py-1 text-xs font-medium text-blue-400 bg-blue-900/30 rounded">
+                                    {{ topic.get_category_display }}
+                                </span>
+                                <span class="px-2 py-1 text-xs font-medium text-purple-400 bg-purple-900/30 rounded">
+                                    {{ topic.department }}
+                                </span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm text-gray-400">
+                                    Ref: {{ topic.reference_number }}
+                                </span>
+                                <a href="{% url 'topic_detail' topic.slug %}" class="text-blue-500 hover:text-blue-400 text-sm font-medium">
+                                    View Details <i class="fas fa-arrow-right ml-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="bg-gray-800 rounded-lg p-6 text-center">
+                <p class="text-gray-400">No active topics at the moment.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Upcoming Topics Section -->
+    <div class="mb-12">
+        <h2 class="text-2xl font-semibold text-white mb-4 flex items-center">
+            <i class="fas fa-calendar text-blue-500 mr-2"></i>
+            Upcoming Topics
+        </h2>
+        {% if upcoming_topics %}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for topic in upcoming_topics %}
+                    <div class="bg-gray-800 rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300">
+                        <div class="p-6">
+                            <div class="flex justify-between items-start mb-4">
+                                <span class="px-3 py-1 text-sm font-semibold text-blue-500 bg-blue-900/30 rounded-full">
+                                    Upcoming
+                                </span>
+                                <span class="text-sm text-gray-400">
+                                    Starts {{ topic.start_date|date:"M d, Y" }}
+                                </span>
+                            </div>
+                            <h3 class="text-xl font-semibold text-white mb-2">{{ topic.title }}</h3>
+                            <p class="text-gray-400 text-sm mb-4">{{ topic.description|truncatewords:30 }}</p>
+                            <div class="flex flex-wrap gap-2 mb-4">
+                                <span class="px-2 py-1 text-xs font-medium text-blue-400 bg-blue-900/30 rounded">
+                                    {{ topic.get_category_display }}
+                                </span>
+                                <span class="px-2 py-1 text-xs font-medium text-purple-400 bg-purple-900/30 rounded">
+                                    {{ topic.department }}
+                                </span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm text-gray-400">
+                                    Ref: {{ topic.reference_number }}
+                                </span>
+                                <a href="{% url 'topic_detail' topic.slug %}" class="text-blue-500 hover:text-blue-400 text-sm font-medium">
+                                    View Details <i class="fas fa-arrow-right ml-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="bg-gray-800 rounded-lg p-6 text-center">
+                <p class="text-gray-400">No upcoming topics scheduled.</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Closed Topics Section -->
+    <div class="mb-12">
+        <h2 class="text-2xl font-semibold text-white mb-4 flex items-center">
+            <i class="fas fa-archive text-gray-500 mr-2"></i>
+            Closed Topics
+        </h2>
+        {% if closed_topics %}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for topic in closed_topics %}
+                    <div class="bg-gray-800 rounded-lg shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300">
+                        <div class="p-6">
+                            <div class="flex justify-between items-start mb-4">
+                                <span class="px-3 py-1 text-sm font-semibold text-gray-500 bg-gray-900/30 rounded-full">
+                                    Closed
+                                </span>
+                                <span class="text-sm text-gray-400">
+                                    Ended {{ topic.end_date|date:"M d, Y" }}
+                                </span>
+                            </div>
+                            <h3 class="text-xl font-semibold text-white mb-2">{{ topic.title }}</h3>
+                            <p class="text-gray-400 text-sm mb-4">{{ topic.description|truncatewords:30 }}</p>
+                            <div class="flex flex-wrap gap-2 mb-4">
+                                <span class="px-2 py-1 text-xs font-medium text-blue-400 bg-blue-900/30 rounded">
+                                    {{ topic.get_category_display }}
+                                </span>
+                                <span class="px-2 py-1 text-xs font-medium text-purple-400 bg-purple-900/30 rounded">
+                                    {{ topic.department }}
+                                </span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-sm text-gray-400">
+                                    Ref: {{ topic.reference_number }}
+                                </span>
+                                <a href="{% url 'topic_detail' topic.slug %}" class="text-blue-500 hover:text-blue-400 text-sm font-medium">
+                                    View Details <i class="fas fa-arrow-right ml-1"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="bg-gray-800 rounded-lg p-6 text-center">
+                <p class="text-gray-400">No closed topics available.</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %} 

@@ -1,0 +1,96 @@
+{% extends 'users/base.html' %}
+{% load static %}
+
+{% block title %}Profile - AICitizen{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
+    <div class="bg-gray-800 rounded-lg shadow-xl overflow-hidden">
+        <!-- Profile Header -->
+        <div class="bg-gray-700 px-6 py-8">
+            <div class="flex items-center space-x-4">
+                <div class="flex-shrink-0">
+                    <div class="h-20 w-20 rounded-full bg-blue-600 flex items-center justify-center">
+                        <span class="text-2xl font-bold text-white">
+                            {{ user.first_name|first }}{{ user.last_name|first }}
+                        </span>
+                    </div>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold text-white">
+                        {{ user.get_full_name }}
+                    </h1>
+                    <p class="text-gray-300">ID: {{ user.id_number }}</p>
+                </div>
+                <div class="ml-auto">
+                    <a href="{% url 'profile_edit' %}" 
+                       class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-blue-600 hover:bg-blue-700">
+                        <i class="fas fa-edit mr-2"></i>
+                        Edit Profile
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Content -->
+        <div class="px-6 py-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Personal Information -->
+                <div>
+                    <h2 class="text-lg font-medium text-white mb-4">Personal Information</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-400">Email</label>
+                            <p class="mt-1 text-white">{{ profile.email|default:"Not provided" }}</p>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-400">Phone</label>
+                            <p class="mt-1 text-white">{{ profile.phone|default:"Not provided" }}</p>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-400">Address</label>
+                            <p class="mt-1 text-white">{{ profile.address|default:"Not provided" }}</p>
+                        </div>
+                        <div class="grid grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-400">City</label>
+                                <p class="mt-1 text-white">{{ profile.city|default:"-" }}</p>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-400">State</label>
+                                <p class="mt-1 text-white">{{ profile.state|default:"-" }}</p>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-400">ZIP Code</label>
+                                <p class="mt-1 text-white">{{ profile.zip_code|default:"-" }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Account Settings -->
+                <div>
+                    <h2 class="text-lg font-medium text-white mb-4">Account Settings</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-400">Account Type</label>
+                            <p class="mt-1 text-white">Citizen</p>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-400">Member Since</label>
+                            <p class="mt-1 text-white">{{ user.date_joined|date:"F j, Y" }}</p>
+                        </div>
+                        <div class="pt-4">
+                            <a href="{% url 'settings' %}" 
+                               class="inline-flex items-center px-4 py-2 border border-gray-600 text-sm font-medium rounded-md text-white bg-gray-700 hover:bg-gray-600">
+                                <i class="fas fa-cog mr-2"></i>
+                                Account Settings
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

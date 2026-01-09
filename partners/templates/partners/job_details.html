@@ -1,0 +1,559 @@
+{% extends 'users/base.html' %}
+{% load static %}
+{% load partner_extras %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-900">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header Section -->
+        <div class="mb-8">
+            <div class="relative bg-gradient-to-br from-purple-700 to-blue-600 rounded-2xl shadow-xl overflow-hidden">
+                <div class="absolute top-0 right-0 w-96 h-96 bg-purple-500 rounded-full opacity-30 blur-3xl"></div>
+                <div class="absolute bottom-0 left-0 w-96 h-96 bg-blue-500 rounded-full opacity-30 blur-3xl"></div>
+                <div class="relative z-10 p-8">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+                        <div>
+                            <h1 class="text-4xl font-bold text-white mb-3">{{ job.title }}</h1>
+                            <div class="flex flex-wrap gap-4 text-white/80">
+                                <span class="inline-flex items-center px-3 py-1 rounded-full bg-white/10 backdrop-blur-sm">
+                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                                    </svg>
+                                    {{ job.get_job_type_display }}
+                                </span>
+                                <span class="inline-flex items-center px-3 py-1 rounded-full bg-white/10 backdrop-blur-sm">
+                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                    </svg>
+                                    {{ job.location }}
+                                </span>
+                                <span class="inline-flex items-center px-3 py-1 rounded-full bg-white/10 backdrop-blur-sm">
+                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                                    </svg>
+                                    {{ job.get_experience_level_display }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-3">
+                            {% if job.google_form_id %}
+                            <form method="post" action="{% url 'sync_form_responses' job.id %}" class="inline">
+                                {% csrf_token %}
+                                <button type="submit" class="inline-flex items-center px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition duration-300">
+                                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                                    </svg>
+                                    Sync Responses
+                                </button>
+                            </form>
+                            {% endif %}
+                            <a href="{% url 'job_requirements' job.id %}" class="inline-flex items-center px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition duration-300">
+                                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+                                </svg>
+                                Requirements
+                            </a>
+                            <a href="{% url 'recruiting_dash' %}?job={{ job.id }}" class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition duration-300">
+                                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
+                                </svg>
+                                Recruiting Dashboard
+                            </a>
+                            <a href="{% url 'edit_job' job.id %}" class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition duration-300">
+                                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                </svg>
+                                Edit Job
+                            </a>
+                            {% if job.is_active %}
+                            <a href="{% url 'deactivate_job' job.id %}" class="inline-flex items-center px-4 py-2 bg-red-500/10 hover:bg-red-500/20 text-red-400 rounded-lg transition duration-300">
+                                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
+                                </svg>
+                                Deactivate
+                            </a>
+                            {% else %}
+                            <a href="{% url 'activate_job' job.id %}" class="inline-flex items-center px-4 py-2 bg-green-500/10 hover:bg-green-500/20 text-green-400 rounded-lg transition duration-300">
+                                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                Activate
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add this after the header section -->
+        <div class="mb-8">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-2xl font-bold text-white">{{ job.title }}</h1>
+                    <p class="mt-1 text-sm text-gray-400">Posted on {{ job.created_at|date:"F d, Y" }}</p>
+                </div>
+                <div class="flex items-center space-x-4">
+                    {% if has_form_fields %}
+                        <a href="{% url 'create_google_form' job.id %}" class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition duration-300">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                            </svg>
+                            Create Google Form
+                        </a>
+                    {% else %}
+                        <a href="{% url 'create_job' job.id %}" class="inline-flex items-center px-4 py-2 bg-yellow-600 hover:bg-yellow-700 text-white rounded-lg transition duration-300">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                            </svg>
+                            Add Form Fields
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Main Content Area -->
+            <div class="lg:col-span-2 space-y-8">
+                <!-- Job Description Card -->
+                <div class="bg-gray-800 rounded-xl shadow-xl border border-gray-700 overflow-hidden">
+                    <div class="px-6 py-4 border-b border-gray-700 flex justify-between items-center">
+                        <h2 class="text-xl font-semibold text-white">Job Description</h2>
+                        <span class="text-sm text-gray-400">Posted {{ job.created_at|date:"M d, Y" }}</span>
+                    </div>
+                    <div class="p-6">
+                        <div class="prose prose-invert max-w-none">
+                            {{ job.description|linebreaks }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Job Details Card -->
+                <div class="bg-gray-800 rounded-xl shadow-xl border border-gray-700 overflow-hidden">
+                    <div class="px-6 py-4 border-b border-gray-700">
+                        <h2 class="text-xl font-semibold text-white">Job Details</h2>
+                    </div>
+                    <div class="p-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="bg-gray-700/50 rounded-lg p-4">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-sm font-medium text-gray-400">Salary Range</span>
+                                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                </div>
+                                <p class="text-lg font-semibold text-white">
+                                    {% if job.salary_min and job.salary_max %}
+                                        ${{ job.salary_min|floatformat:0 }} - ${{ job.salary_max|floatformat:0 }}
+                                    {% elif job.salary_min %}
+                                        From ${{ job.salary_min|floatformat:0 }}
+                                    {% elif job.salary_max %}
+                                        Up to ${{ job.salary_max|floatformat:0 }}
+                                    {% else %}
+                                        Not specified
+                                    {% endif %}
+                                </p>
+                            </div>
+                            {% if job.google_form_id %}
+                            <div class="bg-gray-700/50 rounded-lg p-4">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-sm font-medium text-gray-400">Application Form</span>
+                                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                    </svg>
+                                </div>
+                                <a href="https://docs.google.com/forms/d/{{ job.google_form_id }}/viewform" target="_blank" class="text-lg font-semibold text-blue-400 hover:text-blue-300 transition duration-300">
+                                    View Application Form
+                                </a>
+                            </div>
+                            {% endif %}
+                            <div class="bg-gray-700/50 rounded-lg p-4">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-sm font-medium text-gray-400">Remote Work</span>
+                                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                </div>
+                                <p class="text-lg font-semibold text-white">
+                                    {% if job.is_remote %}
+                                        <span class="text-green-400">Available</span>
+                                    {% else %}
+                                        <span class="text-red-400">Not Available</span>
+                                    {% endif %}
+                                </p>
+                            </div>
+                            <div class="bg-gray-700/50 rounded-lg p-4">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-sm font-medium text-gray-400">Application Deadline</span>
+                                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                    </svg>
+                                </div>
+                                <p class="text-lg font-semibold text-white">
+                                    {% if job.application_deadline %}
+                                        {{ job.application_deadline|date:"F d, Y" }}
+                                    {% else %}
+                                        <span class="text-gray-400">No deadline set</span>
+                                    {% endif %}
+                                </p>
+                            </div>
+                            <div class="bg-gray-700/50 rounded-lg p-4">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-sm font-medium text-gray-400">Job Status</span>
+                                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                </div>
+                                <p class="text-lg font-semibold text-white">
+                                    {% if job.is_active %}
+                                        <span class="text-green-400">Active</span>
+                                    {% else %}
+                                        <span class="text-red-400">Inactive</span>
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Applications Table Card -->
+                <div id="applications-section" class="bg-gray-800 rounded-xl shadow-xl border border-gray-700 overflow-hidden" style="max-height: 710px;">
+                    <div class="px-6 py-4 border-b border-gray-700">
+                        <h2 class="text-xl font-semibold text-white">Applications</h2>
+                    </div>
+                    <div class="p-6">
+                        <!-- Filters -->
+                        <form method="get" class="mb-6 grid grid-cols-1 md:grid-cols-4 gap-4">
+                            <div>
+                                <label for="search" class="block text-sm font-medium text-gray-400 mb-1">Search ID</label>
+                                <input type="text" name="search" id="search" value="{{ current_filters.search }}"
+                                    class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    placeholder="Search by ID...">
+                            </div>
+                            <div>
+                                <label for="status" class="block text-sm font-medium text-gray-400 mb-1">Status</label>
+                                <select name="status" id="status"
+                                    class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                    <option value="">All Statuses</option>
+                                    {% for status_code, status_name in status_choices %}
+                                    <option value="{{ status_code }}" {% if current_filters.status == status_code %}selected{% endif %}>
+                                        {{ status_name }}
+                                    </option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div>
+                                <label for="date_from" class="block text-sm font-medium text-gray-400 mb-1">From Date</label>
+                                <input type="date" name="date_from" id="date_from" value="{{ current_filters.date_from }}"
+                                    class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                            <div>
+                                <label for="date_to" class="block text-sm font-medium text-gray-400 mb-1">To Date</label>
+                                <input type="date" name="date_to" id="date_to" value="{{ current_filters.date_to }}"
+                                    class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                            </div>
+                            <div class="col-span-full flex justify-end space-x-4">
+                                <button onclick="resetAndScroll()" class="inline-flex items-center px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition duration-300">
+                                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                                    </svg>
+                                    Reset
+                                </button>
+                                <button type="submit" class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition duration-300">
+                                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                    </svg>
+                                    Search
+                                </button>
+                            </div>
+                        </form>
+
+                        <!-- Applications Table -->
+                        <div class="relative">
+                            <div class="max-h-[400px] overflow-y-auto">
+                                <table class="min-w-full divide-y divide-gray-700">
+                                    <thead>
+                                        <tr class="bg-gray-700/50">
+                                            <th scope="col" class="sticky top-0 px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider bg-gray-700/50">ID</th>
+                                            <th scope="col" class="sticky top-0 px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider bg-gray-700/50">Applicant</th>
+                                            <th scope="col" class="sticky top-0 px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider bg-gray-700/50">Status</th>
+                                            <th scope="col" class="sticky top-0 px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider bg-gray-700/50">Applied</th>
+                                            <th scope="col" class="sticky top-0 px-6 py-3 text-left text-xs font-medium text-gray-400 uppercase tracking-wider bg-gray-700/50">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="bg-gray-800 divide-y divide-gray-700">
+                                        {% for application in applications %}
+                                        <tr class="hover:bg-gray-700/50 transition duration-300">
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
+                                                <a href="{% url 'application_details' application.id %}" class="text-blue-400 hover:text-blue-300 transition duration-300">
+                                                    {{ application.id_number }}
+                                                </a>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-white">
+                                                {{ application.applicant.get_full_name|default:"Anonymous" }}
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap">
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
+                                                    style="background-color: {{ application.status|status_color }}20; color: {{ application.status|status_color }}">
+                                                    {{ application.get_status_display }}
+                                                </span>
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-400">
+                                                {{ application.created_at|date:"M d, Y" }}
+                                            </td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                                <a href="{% url 'application_details' application.id %}" class="text-blue-400 hover:text-blue-300 transition duration-300">View Details</a>
+                                            </td>
+                                        </tr>
+                                        {% empty %}
+                                        <tr>
+                                            <td colspan="5" class="px-6 py-4 text-center text-sm text-gray-400">
+                                                No applications found
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="space-y-8">
+                <!-- Application Statistics Card -->
+                <div class="bg-gray-800 rounded-xl shadow-xl border border-gray-700 overflow-hidden">
+                    <div class="px-6 py-4 border-b border-gray-700">
+                        <h2 class="text-xl font-semibold text-white">Application Statistics</h2>
+                    </div>
+                    <div class="p-6">
+                        <!-- Bar Graph -->
+                        <div class="mb-8" style="height: 300px;">
+                            <canvas id="applicationsChart"></canvas>
+                        </div>
+                        
+                        <!-- Status Counts -->
+                        <div class="space-y-3">
+                            {% for status in applications_by_status %}
+                            <div class="flex items-center justify-between p-3 bg-gray-700/50 rounded-lg hover:bg-gray-700/70 transition duration-300">
+                                <div class="flex items-center">
+                                    <span class="w-3 h-3 rounded-full mr-3" style="background-color: {{ status.status_code|status_color }}"></span>
+                                    <span class="text-sm font-medium text-white">{{ status.status_display }}</span>
+                                </div>
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-600 text-gray-200">
+                                    {{ status.count }} applications
+                                </span>
+                            </div>
+                            {% empty %}
+                            <p class="text-gray-400 text-sm">No applications yet</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions Card -->
+                <div class="bg-gray-800 rounded-xl shadow-xl border border-gray-700 overflow-hidden">
+                    <div class="px-6 py-4 border-b border-gray-700">
+                        <h2 class="text-xl font-semibold text-white">Quick Actions</h2>
+                    </div>
+                    <div class="p-6">
+                        <div class="space-y-3">
+                            <a href="{% url 'edit_job' job.id %}" class="flex items-center justify-between p-3 bg-gray-700/50 rounded-lg hover:bg-gray-700/70 transition duration-300">
+                                <div class="flex items-center">
+                                    <svg class="w-5 h-5 text-blue-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                    </svg>
+                                    <span class="text-white">Edit Job Details</span>
+                                </div>
+                                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                </svg>
+                            </a>
+                            <a href="#" class="flex items-center justify-between p-3 bg-gray-700/50 rounded-lg hover:bg-gray-700/70 transition duration-300">
+                                <div class="flex items-center">
+                                    <svg class="w-5 h-5 text-green-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                                    </svg>
+                                    <span class="text-white">Add New Application</span>
+                                </div>
+                                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                </svg>
+                            </a>
+                            <a href="#" class="flex items-center justify-between p-3 bg-gray-700/50 rounded-lg hover:bg-gray-700/70 transition duration-300">
+                                <div class="flex items-center">
+                                    <svg class="w-5 h-5 text-purple-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                    </svg>
+                                    <span class="text-white">Generate Report</span>
+                                </div>
+                                <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('applicationsChart').getContext('2d');
+    
+    // Define modern colors for each status
+    const statusColors = {
+        'SUBMITTED': 'rgb(99, 102, 241)',    // indigo
+        'UNDER_REVIEW': 'rgb(245, 158, 11)',  // amber
+        'SHORTLISTED': 'rgb(139, 92, 246)',  // violet
+        'INTERVIEWED': 'rgb(14, 165, 233)',  // sky
+        'OFFERED': 'rgb(34, 197, 94)',       // green
+        'HIRED': 'rgb(16, 185, 129)',        // emerald
+        'REJECTED': 'rgb(239, 68, 68)',      // red
+        'WITHDRAWN': 'rgb(107, 114, 128)',   // gray
+        'DRAFT': 'rgb(156, 163, 175)'        // gray
+    };
+
+    // Prepare data for the chart
+    const labels = [];
+    const data = [];
+    const statusCodes = [];
+    
+    {% for status in applications_by_status %}
+        labels.push('{{ status.status_display }}');
+        data.push({{ status.count }});
+        statusCodes.push('{{ status.status_code }}');
+    {% endfor %}
+
+    // Process colors after collecting all data
+    const backgroundColors = statusCodes.map(code => 
+        statusColors[code].replace('rgb', 'rgba').replace(')', ', 0.2)')
+    );
+    const borderColors = statusCodes.map(code => statusColors[code]);
+
+    // Create the chart
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Applications',
+                data: data,
+                backgroundColor: backgroundColors,
+                borderColor: borderColors,
+                borderWidth: 2,
+                borderRadius: 6,
+                barThickness: 40,
+                maxBarThickness: 50
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                title: {
+                    display: true,
+                    text: 'Applications by Status',
+                    color: 'rgb(156, 163, 175)',
+                    font: {
+                        size: 16,
+                        weight: '500'
+                    },
+                    padding: {
+                        top: 10,
+                        bottom: 20
+                    }
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(17, 24, 39, 0.8)',
+                    titleColor: 'rgb(255, 255, 255)',
+                    bodyColor: 'rgb(255, 255, 255)',
+                    borderColor: 'rgba(75, 85, 99, 0.2)',
+                    borderWidth: 1,
+                    padding: 12,
+                    cornerRadius: 8,
+                    displayColors: false
+                }
+            },
+            scales: {
+                x: {
+                    grid: {
+                        display: false
+                    },
+                    ticks: {
+                        color: 'rgb(156, 163, 175)',
+                        font: {
+                            size: 12,
+                            weight: '500'
+                        },
+                        maxRotation: 45,
+                        minRotation: 45
+                    }
+                },
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: 'rgba(75, 85, 99, 0.1)',
+                        drawBorder: false
+                    },
+                    ticks: {
+                        color: 'rgb(156, 163, 175)',
+                        font: {
+                            size: 12,
+                            weight: '500'
+                        },
+                        precision: 0,
+                        padding: 10
+                    }
+                }
+            },
+            animation: {
+                duration: 1000,
+                easing: 'easeInOutQuart'
+            }
+        }
+    });
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Check if there are any search parameters
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.has('search') || urlParams.has('status') || urlParams.has('date_from') || urlParams.has('date_to')) {
+        // Scroll to the applications section
+        const applicationsSection = document.getElementById('applications-section');
+        if (applicationsSection) {
+            applicationsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }
+});
+
+function resetAndScroll() {
+    // Clear all form inputs
+    document.getElementById('search').value = '';
+    document.getElementById('status').value = '';
+    document.getElementById('date_from').value = '';
+    document.getElementById('date_to').value = '';
+    
+    // Submit the form
+    document.querySelector('form').submit();
+    
+    // Scroll to applications section
+    const applicationsSection = document.getElementById('applications-section');
+    if (applicationsSection) {
+        applicationsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+}
+</script>
+{% endblock %}
+{% endblock %} 

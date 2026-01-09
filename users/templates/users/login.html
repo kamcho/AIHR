@@ -1,0 +1,219 @@
+{% extends 'users/base.html' %}
+{% load static %}
+
+{% block title %}Login - AICitizen{% endblock %}
+
+{% block content %}
+<div class="min-h-[calc(100vh-4rem)] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full space-y-8">
+        <div class="text-center">
+            <h2 class="text-3xl font-extrabold text-white mb-2">
+                Welcome Back
+            </h2>
+            <p class="text-gray-400">Access your government services with ease</p>
+        </div>
+
+        <div class="bg-gray-800 rounded-lg shadow-xl p-8 border border-gray-700">
+            <form id="loginForm" class="space-y-6" method="POST" action="{% url 'login' %}">
+                {% csrf_token %}
+                <div class="space-y-4">
+                    <div>
+                        <label for="id_number" class="block text-sm font-medium text-gray-300 mb-1">ID Number</label>
+                        <input id="id_number" name="id_number" type="text" required 
+                               class="appearance-none block w-full px-3 py-2 border border-gray-700 
+                                      placeholder-gray-500 text-white bg-gray-700 rounded-md 
+                                      focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" 
+                               placeholder="Enter your ID number">
+                    </div>
+                    <div>
+                        <label for="password" class="block text-sm font-medium text-gray-300 mb-1">Password</label>
+                        <input id="password" name="password" type="password" required 
+                               class="appearance-none block w-full px-3 py-2 border border-gray-700 
+                                      placeholder-gray-500 text-white bg-gray-700 rounded-md 
+                                      focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" 
+                               placeholder="Enter your password">
+                    </div>
+                </div>
+
+                {% if error_message %}
+                <div class="rounded-md bg-red-500 p-4">
+                    <div class="flex">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-exclamation-circle text-white"></i>
+                        </div>
+                        <div class="ml-3">
+                            <p class="text-sm text-white">
+                                {{ error_message }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div>
+                    <button type="submit" 
+                            class="w-full flex justify-center py-2 px-4 border border-transparent 
+                                   text-sm font-medium rounded-md text-white bg-blue-600 
+                                   hover:bg-blue-700 focus:outline-none focus:ring-2 
+                                   focus:ring-offset-2 focus:ring-blue-500">
+                        <i class="fas fa-sign-in-alt mr-2"></i>
+                        Sign in
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="text-center text-sm text-gray-400">
+            <p>Need help? Contact our support team</p>
+            <a href="mailto:support@aicitizen.com" class="text-blue-400 hover:text-blue-300">
+                support@aicitizen.com
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Delivery Method Selection Modal -->
+<div id="deliveryMethodModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-gray-800 rounded-lg p-8 max-w-md w-full mx-4 border border-gray-700">
+        <h2 class="text-2xl font-bold text-white mb-4">Choose OTP Delivery Method</h2>
+        <p class="text-gray-400 mb-6">Where would you like to receive your OTP?</p>
+        
+        <div class="space-y-4">
+            <button onclick="selectDeliveryMethod('email')" 
+                    class="w-full flex items-center justify-between p-4 bg-gray-700 rounded-lg hover:bg-gray-600 transition-colors">
+                <div class="flex items-center">
+                    <i class="fas fa-envelope text-blue-400 mr-3"></i>
+                    <div class="text-left">
+                        <span class="text-white block">Email</span>
+                        <span id="emailDisplay" class="text-gray-400 text-sm"></span>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-right text-gray-400"></i>
+            </button>
+            
+            <button onclick="selectDeliveryMethod('phone')"
+                    class="w-full flex items-center justify-between p-4 bg-gray-700 rounded-lg hover:bg-gray-600 transition-colors">
+                <div class="flex items-center">
+                    <i class="fas fa-phone text-blue-400 mr-3"></i>
+                    <div class="text-left">
+                        <span class="text-white block">Phone</span>
+                        <span id="phoneDisplay" class="text-gray-400 text-sm"></span>
+                    </div>
+                </div>
+                <i class="fas fa-chevron-right text-gray-400"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- OTP Input Modal -->
+<div id="otpModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
+    <div class="bg-gray-800 rounded-lg p-8 max-w-md w-full mx-4 border border-gray-700">
+        <h2 class="text-2xl font-bold text-white mb-4">Enter OTP</h2>
+        <p class="text-gray-400 mb-2">Please enter the OTP sent to your selected method</p>
+        <p id="otpTimer" class="text-blue-400 mb-6">Time remaining: 2:00</p>
+        
+        <div class="space-y-4">
+            <input type="text" id="otpInput" maxlength="6" 
+                   class="w-full px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white 
+                          focus:outline-none focus:ring-2 focus:ring-blue-500"
+                   placeholder="Enter 6-digit OTP">
+            
+            <button onclick="verifyOTP()" 
+                    class="w-full py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 
+                           focus:outline-none focus:ring-2 focus:ring-blue-500">
+                Verify OTP
+            </button>
+            
+            <button onclick="resendOTP()" 
+                    class="w-full py-3 bg-gray-700 text-white rounded-lg hover:bg-gray-600 
+                           focus:outline-none focus:ring-2 focus:ring-gray-500">
+                Resend OTP
+            </button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.5);
+    z-index: 1000;
+}
+
+.modal-content {
+    background-color: white;
+    margin: 15% auto;
+    padding: 20px;
+    border-radius: 5px;
+    width: 80%;
+    max-width: 500px;
+}
+
+.delivery-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.delivery-options button {
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    background: white;
+    cursor: pointer;
+    text-align: left;
+}
+
+.delivery-options button:hover {
+    background: #f5f5f5;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 5px;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+}
+
+button {
+    background-color: #007bff;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #0056b3;
+}
+
+.error-message {
+    color: red;
+    margin-bottom: 15px;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/login.js' %}"></script>
+{% endblock %} 

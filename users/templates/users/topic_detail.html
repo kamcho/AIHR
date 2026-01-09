@@ -1,0 +1,806 @@
+{% extends 'users/base.html' %}
+{% load static %}
+{% load custom_filters %}
+
+{% block title %}{{ topic.title }} - AICitizen{% endblock %}
+
+{% block meta_description %}{{ topic.description|truncatewords:30 }}{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-4 sm:py-6 md:py-8">
+    <!-- Back Button -->
+    <div class="mb-4 sm:mb-6">
+        <a href="{% url 'topics' %}" class="inline-flex items-center text-blue-500 hover:text-blue-400 text-sm sm:text-base">
+            <i class="fas fa-arrow-left mr-2"></i>
+            Back to Topics
+        </a>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Left Column - Main Content -->
+        <div class="lg:col-span-2">
+            <!-- Topic Header Card -->
+            <div class="bg-gray-800 rounded-xl shadow-lg overflow-hidden mb-6">
+                <div class="p-6">
+                    <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-4 mb-6">
+                        <div class="flex-1">
+                            <h1 class="text-2xl sm:text-3xl font-bold text-white mb-2">{{ topic.title }}</h1>
+                            <p class="text-gray-400 text-sm sm:text-base">
+                                <i class="fas fa-hashtag mr-1"></i>
+                                Reference: {{ topic.reference_number }}
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 sm:gap-4">
+                            {% if is_active %}
+                                <span class="px-3 py-1 sm:px-4 sm:py-2 text-xs sm:text-sm font-semibold text-green-500 bg-green-900/30 rounded-full">
+                                    <i class="fas fa-circle text-[8px] mr-1.5"></i>
+                                    Active
+                                </span>
+                                <span class="text-xs sm:text-sm text-gray-400">
+                                    <i class="far fa-clock mr-1"></i>
+                                    Ends in {{ remaining_days }} days
+                                </span>
+                            {% elif topic.start_date > timezone.now %}
+                                <span class="px-3 py-1 sm:px-4 sm:py-2 text-xs sm:text-sm font-semibold text-blue-500 bg-blue-900/30 rounded-full">
+                                    <i class="fas fa-calendar-plus mr-1.5"></i>
+                                    Upcoming
+                                </span>
+                                <span class="text-xs sm:text-sm text-gray-400">
+                                    <i class="far fa-clock mr-1"></i>
+                                    Starts {{ topic.start_date|date:"M d, Y" }}
+                                </span>
+                            {% else %}
+                                <span class="px-3 py-1 sm:px-4 sm:py-2 text-xs sm:text-sm font-semibold text-gray-500 bg-gray-900/30 rounded-full">
+                                    <i class="fas fa-calendar-check mr-1.5"></i>
+                                    Closed
+                                </span>
+                                <span class="text-xs sm:text-sm text-gray-400">
+                                    <i class="far fa-clock mr-1"></i>
+                                    Ended {{ topic.end_date|date:"M d, Y" }}
+                                </span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Response Status -->
+                    {% if is_active and user.is_authenticated and has_submitted %}
+                        <div class="mb-6 p-4 bg-green-900/30 text-green-400 rounded-lg flex items-center">
+                            <i class="fas fa-check-circle mr-2"></i>
+                            Response Submitted
+                        </div>
+                    {% endif %}
+
+                    <!-- Tags -->
+                    <div class="flex flex-wrap gap-2 mb-6">
+                        <span class="px-2 py-1 sm:px-3 sm:py-1 text-xs sm:text-sm font-medium text-blue-400 bg-blue-900/30 rounded">
+                            <i class="fas fa-tag mr-1.5"></i>
+                            {{ topic.get_category_display }}
+                        </span>
+                        <span class="px-2 py-1 sm:px-3 sm:py-1 text-xs sm:text-sm font-medium text-purple-400 bg-purple-900/30 rounded">
+                            <i class="fas fa-building mr-1.5"></i>
+                            {{ topic.department }}
+                        </span>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="prose prose-invert max-w-none mb-6">
+                        <h2 class="text-lg sm:text-xl font-semibold text-white mb-3 flex items-center">
+                            <i class="fas fa-align-left mr-2"></i>
+                            Description
+                        </h2>
+                        <p class="text-gray-300 text-sm sm:text-base leading-relaxed">{{ topic.description }}</p>
+                    </div>
+
+                    <!-- Important Dates -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+                        <div class="bg-gray-700/50 rounded-lg p-4">
+                            <h3 class="text-xs sm:text-sm font-medium text-gray-400 mb-1 flex items-center">
+                                <i class="far fa-calendar-alt mr-1.5"></i>
+                                Start Date
+                            </h3>
+                            <p class="text-white text-sm sm:text-base">{{ topic.start_date|date:"F d, Y" }}</p>
+                        </div>
+                        <div class="bg-gray-700/50 rounded-lg p-4">
+                            <h3 class="text-xs sm:text-sm font-medium text-gray-400 mb-1 flex items-center">
+                                <i class="far fa-calendar-check mr-1.5"></i>
+                                End Date
+                            </h3>
+                            <p class="text-white text-sm sm:text-base">{{ topic.end_date|date:"F d, Y" }}</p>
+                        </div>
+                        <div class="bg-gray-700/50 rounded-lg p-4">
+                            <h3 class="text-xs sm:text-sm font-medium text-gray-400 mb-1 flex items-center">
+                                <i class="far fa-calendar mr-1.5"></i>
+                                Published
+                            </h3>
+                            <p class="text-white text-sm sm:text-base">{{ topic.published_at|date:"F d, Y" }}</p>
+                        </div>
+                    </div>
+
+                    <!-- Supporting Documents -->
+                    {% if topic.supporting_documents %}
+                        <div class="mb-6">
+                            <h2 class="text-lg sm:text-xl font-semibold text-white mb-3 flex items-center">
+                                <i class="fas fa-file-alt mr-2"></i>
+                                Supporting Documents
+                            </h2>
+                            <a href="{{ topic.supporting_documents.url }}" class="inline-flex items-center px-4 py-2 bg-gray-700/50 text-blue-400 hover:bg-gray-700 rounded-lg transition-colors duration-200 text-sm sm:text-base" target="_blank">
+                                <i class="fas fa-file-pdf mr-2"></i>
+                                Download Document
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            {% if is_active %}
+                {% if user.is_authenticated %}
+                    {% if not has_submitted %}
+                        <div class="flex justify-center sm:justify-start">
+                            <a href="{% url 'submit_topic_view' topic.id %}" class="inline-flex items-center px-6 py-3 bg-blue-600 text-white text-sm sm:text-base rounded-lg hover:bg-blue-700 transition-all duration-200 transform hover:-translate-y-0.5 shadow-lg">
+                                <i class="fas fa-paper-plane mr-2"></i>Submit Response
+                            </a>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <div class="p-4 bg-blue-900/30 text-blue-400 rounded-lg flex items-center">
+                        <i class="fas fa-info-circle mr-2"></i>
+                        Please <a href="{% url 'login' %}" class="text-blue-300 hover:text-blue-200 underline">login</a> to submit your response.
+                    </div>
+                {% endif %}
+            {% else %}
+                <div class="p-4 bg-yellow-900/30 text-yellow-400 rounded-lg flex items-center">
+                    <i class="fas fa-exclamation-circle mr-2"></i>
+                    This topic is no longer active.
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Right Column - Sidebar -->
+        <div class="lg:col-span-1">
+            <!-- Contact Information Card -->
+            <div class="bg-gray-800 rounded-xl shadow-lg overflow-hidden mb-6">
+                <div class="p-6">
+                    <h2 class="text-lg sm:text-xl font-semibold text-white mb-4 flex items-center">
+                        <i class="fas fa-address-card mr-2"></i>
+                        Contact Information
+                    </h2>
+                    <div class="space-y-4">
+                        <div class="bg-gray-700/50 rounded-lg p-4">
+                            <h3 class="text-xs sm:text-sm font-medium text-gray-400 mb-1 flex items-center">
+                                <i class="fas fa-user mr-1.5"></i>
+                                Contact Person
+                            </h3>
+                            <p class="text-white text-sm sm:text-base">{{ topic.contact_person }}</p>
+                        </div>
+                        <div class="bg-gray-700/50 rounded-lg p-4">
+                            <h3 class="text-xs sm:text-sm font-medium text-gray-400 mb-1 flex items-center">
+                                <i class="fas fa-envelope mr-1.5"></i>
+                                Email
+                            </h3>
+                            <p class="text-white text-sm sm:text-base">{{ topic.contact_email }}</p>
+                        </div>
+                        <div class="bg-gray-700/50 rounded-lg p-4">
+                            <h3 class="text-xs sm:text-sm font-medium text-gray-400 mb-1 flex items-center">
+                                <i class="fas fa-phone mr-1.5"></i>
+                                Phone
+                            </h3>
+                            <p class="text-white text-sm sm:text-base">{{ topic.contact_phone }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Participation Statistics Card -->
+            <div class="bg-gray-800 rounded-xl shadow-lg overflow-hidden">
+                <div class="p-6">
+                    <h2 class="text-lg sm:text-xl font-semibold text-white mb-4 flex items-center">
+                        <i class="fas fa-chart-bar mr-2"></i>
+                        Participation Statistics
+                    </h2>
+                    <div class="space-y-4">
+                        <div class="bg-gray-700/50 rounded-lg p-4">
+                            <h3 class="text-xs sm:text-sm font-medium text-gray-400 mb-1 flex items-center">
+                                <i class="fas fa-file-upload mr-1.5"></i>
+                                Total Submissions
+                            </h3>
+                            <p class="text-xl sm:text-2xl font-bold text-white">{{ topic.total_submissions }}</p>
+                        </div>
+                        <div class="bg-gray-700/50 rounded-lg p-4">
+                            <h3 class="text-xs sm:text-sm font-medium text-gray-400 mb-1 flex items-center">
+                                <i class="fas fa-eye mr-1.5"></i>
+                                Total Views
+                            </h3>
+                            <p class="text-xl sm:text-2xl font-bold text-white">{{ topic.total_views }}</p>
+                        </div>
+                        <div class="bg-gray-700/50 rounded-lg p-4">
+                            <h3 class="text-xs sm:text-sm font-medium text-gray-400 mb-1 flex items-center">
+                                <i class="fas fa-percentage mr-1.5"></i>
+                                Participation Rate
+                            </h3>
+                            <p class="text-xl sm:text-2xl font-bold text-white">{{ participation_rate|floatformat:1 }}%</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analytics Section -->
+    <div class="mt-8">
+        <h2 class="text-2xl font-bold text-white mb-6">Analytics</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <!-- Gender Distribution -->
+            <div class="analytics-card bg-gray-800 rounded-xl shadow-lg overflow-hidden">
+                <div class="p-6">
+                    <h3 class="text-lg font-semibold text-white mb-4">Gender Distribution</h3>
+                    <div class="relative h-48 mb-4">
+                        <canvas id="genderChart"></canvas>
+                    </div>
+                    <div class="space-y-4">
+                        {% for gender, count in gender_analytics.items %}
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm font-medium text-gray-300">
+                                    {% if gender == 'M' %}Male
+                                    {% elif gender == 'F' %}Female
+                                    {% else %}Other{% endif %}
+                                </span>
+                                <span class="text-sm text-gray-400">{{ count }} ({{ count|divide:topic.total_submissions|multiply:100|floatformat:1 }}%)</span>
+                            </div>
+                            <div class="w-full bg-gray-700 rounded-full h-2">
+                                <div class="bg-blue-500 h-2 rounded-full" style="width: {{ count|divide:topic.total_submissions|multiply:100 }}%"></div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Age Distribution -->
+            <div class="analytics-card bg-gray-800 rounded-xl shadow-lg overflow-hidden">
+                <div class="p-6">
+                    <h3 class="text-lg font-semibold text-white mb-4">Age Distribution</h3>
+                    <div class="relative h-48 mb-4">
+                        <canvas id="ageChart"></canvas>
+                    </div>
+                    <div class="space-y-4">
+                        {% for age_range, count in age_analytics.items %}
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm font-medium text-gray-300">{{ age_range }}</span>
+                                <span class="text-sm text-gray-400">{{ count }} ({{ count|divide:topic.total_submissions|multiply:100|floatformat:1 }}%)</span>
+                            </div>
+                            <div class="w-full bg-gray-700 rounded-full h-2">
+                                <div class="bg-green-500 h-2 rounded-full" style="width: {{ count|divide:topic.total_submissions|multiply:100 }}%"></div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Location Distribution -->
+            <div class="analytics-card bg-gray-800 rounded-xl shadow-lg overflow-hidden">
+                <div class="p-6">
+                    <h3 class="text-lg font-semibold text-white mb-4">Location Distribution</h3>
+                    <div class="relative h-48 mb-4">
+                        <canvas id="locationChart"></canvas>
+                    </div>
+                    <div class="space-y-4">
+                        {% for location, count in location_analytics.items %}
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm font-medium text-gray-300">{{ location }}</span>
+                                <span class="text-sm text-gray-400">{{ count }} ({{ count|divide:topic.total_submissions|multiply:100|floatformat:1 }}%)</span>
+                            </div>
+                            <div class="w-full bg-gray-700 rounded-full h-2">
+                                <div class="bg-purple-500 h-2 rounded-full" style="width: {{ count|divide:topic.total_submissions|multiply:100 }}%"></div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Submission Status -->
+            <div class="analytics-card bg-gray-800 rounded-xl shadow-lg overflow-hidden">
+                <div class="p-6">
+                    <h3 class="text-lg font-semibold text-white mb-4">Submission Status</h3>
+                    <div class="relative h-48 mb-4">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                    <div class="space-y-4">
+                        {% for status, count in status_analytics.items %}
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm font-medium text-gray-300">{{ status|title }}</span>
+                                <span class="text-sm text-gray-400">{{ count }} ({{ count|divide:topic.total_submissions|multiply:100|floatformat:1 }}%)</span>
+                            </div>
+                            <div class="w-full bg-gray-700 rounded-full h-2">
+                                <div class="bg-yellow-500 h-2 rounded-full" style="width: {{ count|divide:topic.total_submissions|multiply:100 }}%"></div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Daily Submission Trend -->
+        <div class="bg-gray-800 rounded-xl shadow-lg overflow-hidden">
+            <div class="p-6">
+                <h3 class="text-lg font-semibold text-white mb-4">Daily Submission Trend</h3>
+                
+                <!-- Filter Controls -->
+                <div class="mb-6 grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div>
+                        <label for="filterType" class="block text-sm font-medium text-gray-400 mb-2">Filter By</label>
+                        <select id="filterType" class="w-full bg-gray-700 text-white rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="daily">Daily Submissions</option>
+                            <option value="gender">Gender</option>
+                            <option value="age">Age</option>
+                            <option value="location">Location</option>
+                        </select>
+                    </div>
+                    <div id="genderFilter" class="hidden">
+                        <label for="genderSelect" class="block text-sm font-medium text-gray-400 mb-2">Select Gender</label>
+                        <select id="genderSelect" class="w-full bg-gray-700 text-white rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="all">All Genders</option>
+                            <option value="M">Male</option>
+                            <option value="F">Female</option>
+                            <option value="O">Other</option>
+                        </select>
+                    </div>
+                    <div id="ageFilter" class="hidden">
+                        <label for="ageSelect" class="block text-sm font-medium text-gray-400 mb-2">Select Age Range</label>
+                        <select id="ageSelect" class="w-full bg-gray-700 text-white rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="all">All Ages</option>
+                            <option value="18-24">18-24</option>
+                            <option value="25-34">25-34</option>
+                            <option value="35-44">35-44</option>
+                            <option value="45-54">45-54</option>
+                            <option value="55+">55+</option>
+                        </select>
+                    </div>
+                    <div id="locationFilter" class="hidden">
+                        <label for="locationSelect" class="block text-sm font-medium text-gray-400 mb-2">Select Location</label>
+                        <select id="locationSelect" class="w-full bg-gray-700 text-white rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="all">All Locations</option>
+                            {% for location in location_analytics.keys %}
+                            <option value="{{ location }}">{{ location }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="max-h-[400px]">
+                    <canvas id="submissionTrendChart" class="w-full h-64"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Google Form Analytics Section -->
+    <div class="mt-8">
+        <h2 class="text-2xl font-bold text-white mb-6">Google Form Analytics</h2>
+        
+        <!-- Google Form Statistics -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+            <!-- Total Google Form Submissions -->
+            <div class="bg-gray-800 rounded-xl shadow-lg overflow-hidden">
+                <div class="p-6">
+                    <h3 class="text-lg font-semibold text-white mb-4">Total Google Form Submissions</h3>
+                    <p class="text-3xl font-bold text-white">{{ google_form_submissions_count }}</p>
+                    <p class="text-sm text-gray-400 mt-2">
+                        {% if topic.total_submissions > 0 %}
+                            {{ google_form_submissions_count|divide:topic.total_submissions|multiply:100|floatformat:1 }}% of total submissions
+                        {% else %}
+                            0% of total submissions
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Google Form Status Distribution -->
+            <div class="bg-gray-800 rounded-xl shadow-lg overflow-hidden">
+                <div class="p-6">
+                    <h3 class="text-lg font-semibold text-white mb-4">Google Form Submission Status</h3>
+                    <div class="relative h-48 mb-4">
+                        <canvas id="googleFormStatusChart"></canvas>
+                    </div>
+                    <div class="space-y-4">
+                        {% for status, count in google_form_status_analytics.items %}
+                        <div>
+                            <div class="flex justify-between mb-1">
+                                <span class="text-sm font-medium text-gray-300">{{ status|title }}</span>
+                                <span class="text-sm text-gray-400">
+                                    {{ count }} 
+                                    {% if google_form_submissions_count > 0 %}
+                                        ({{ count|divide:google_form_submissions_count|multiply:100|floatformat:1 }}%)
+                                    {% else %}
+                                        (0%)
+                                    {% endif %}
+                                </span>
+                            </div>
+                            <div class="w-full bg-gray-700 rounded-full h-2">
+                                <div class="bg-indigo-500 h-2 rounded-full" style="width: {% if google_form_submissions_count > 0 %}{{ count|divide:google_form_submissions_count|multiply:100 }}{% else %}0{% endif %}%"></div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Google Form Daily Trend -->
+            <div class="bg-gray-800 rounded-xl shadow-lg overflow-hidden">
+                <div class="p-6">
+                    <h3 class="text-lg font-semibold text-white mb-4">Google Form Daily Submissions</h3>
+                    <div class="relative h-48">
+                        <canvas id="googleFormTrendChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('DOM Content Loaded');
+    
+    // Get all canvas elements
+    const submissionTrendCtx = document.getElementById('submissionTrendChart');
+    const genderCtx = document.getElementById('genderChart');
+    const ageCtx = document.getElementById('ageChart');
+    const locationCtx = document.getElementById('locationChart');
+    const statusCtx = document.getElementById('statusChart');
+    const googleFormStatusCtx = document.getElementById('googleFormStatusChart');
+    const googleFormTrendCtx = document.getElementById('googleFormTrendChart');
+    
+    if (!submissionTrendCtx || !genderCtx || !ageCtx || !locationCtx || !statusCtx || !googleFormStatusCtx || !googleFormTrendCtx) {
+        console.error('One or more canvas elements not found');
+        return;
+    }
+    
+    console.log('All canvas contexts found');
+    
+    // Debug data
+    const dailySubmissions = {{ daily_submissions|safe }};
+    const genderAnalytics = {{ gender_analytics_json|safe }};
+    const ageAnalytics = {{ age_analytics_json|safe }};
+    const locationAnalytics = {{ location_analytics_json|safe }};
+    const statusAnalytics = {{ status_analytics_json|safe }};
+    const googleFormDailySubmissions = {{ google_form_daily_submissions|safe }};
+    const googleFormStatusAnalytics = {{ google_form_status_analytics_json|safe }};
+    
+    console.log('Analytics data loaded');
+    
+    let submissionTrendChart = null;
+    let genderChart = null;
+    let ageChart = null;
+    let locationChart = null;
+    let statusChart = null;
+    let googleFormStatusChart = null;
+    let googleFormTrendChart = null;
+
+    // Function to calculate moving average
+    function calculateMovingAverage(data, windowSize = 3) {
+        const result = [];
+        for (let i = 0; i < data.length; i++) {
+            const start = Math.max(0, i - windowSize + 1);
+            const window = data.slice(start, i + 1);
+            const average = window.reduce((sum, val) => sum + val, 0) / window.length;
+            result.push(average);
+        }
+        return result;
+    }
+
+    // Function to create pie/donut chart
+    function createPieChart(ctx, data, labels, title, colors) {
+        return new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: Object.values(data),
+                    backgroundColor: colors,
+                    borderColor: 'rgba(0, 0, 0, 0.1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: '#fff',
+                            padding: 20
+                        }
+                    },
+                    title: {
+                        display: true,
+                        text: title,
+                        color: '#fff',
+                        font: {
+                            size: 16
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Create Google Form Status Chart
+    googleFormStatusChart = createPieChart(
+        googleFormStatusCtx,
+        googleFormStatusAnalytics,
+        Object.keys(googleFormStatusAnalytics).map(s => s.charAt(0).toUpperCase() + s.slice(1)),
+        'Google Form Submission Status',
+        ['#10B981', '#F59E0B', '#EF4444', '#3B82F6']
+    );
+
+    // Create Google Form Trend Chart
+    const googleFormDates = Object.keys(googleFormDailySubmissions).sort();
+    const googleFormData = googleFormDates.map(date => googleFormDailySubmissions[date]);
+    const googleFormLabels = googleFormDates.map(date => {
+        const [year, month, day] = date.split('-');
+        const d = new Date(year, month - 1, day);
+        return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    });
+
+    googleFormTrendChart = new Chart(googleFormTrendCtx, {
+        type: 'line',
+        data: {
+            labels: googleFormLabels,
+            datasets: [{
+                label: 'Google Form Submissions',
+                data: googleFormData,
+                borderColor: '#8B5CF6',
+                backgroundColor: 'rgba(139, 92, 246, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    labels: {
+                        color: '#fff'
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        color: '#9CA3AF',
+                        precision: 0
+                    },
+                    grid: {
+                        color: 'rgba(75, 85, 99, 0.2)'
+                    }
+                },
+                x: {
+                    ticks: {
+                        color: '#9CA3AF',
+                        maxTicksLimit: 10
+                    },
+                    grid: {
+                        color: 'rgba(75, 85, 99, 0.2)'
+                    }
+                }
+            }
+        }
+    });
+
+    // Create distribution charts
+    genderChart = createPieChart(
+        genderCtx,
+        genderAnalytics,
+        Object.keys(genderAnalytics).map(g => g === 'M' ? 'Male' : g === 'F' ? 'Female' : 'Other'),
+        'Gender Distribution',
+        ['#3B82F6', '#10B981', '#6366F1']
+    );
+
+    ageChart = createPieChart(
+        ageCtx,
+        ageAnalytics,
+        Object.keys(ageAnalytics),
+        'Age Distribution',
+        ['#10B981', '#3B82F6', '#6366F1', '#F59E0B', '#EF4444']
+    );
+
+    locationChart = createPieChart(
+        locationCtx,
+        locationAnalytics,
+        Object.keys(locationAnalytics),
+        'Location Distribution',
+        ['#6366F1', '#3B82F6', '#10B981', '#F59E0B', '#EF4444']
+    );
+
+    statusChart = createPieChart(
+        statusCtx,
+        statusAnalytics,
+        Object.keys(statusAnalytics).map(s => s.charAt(0).toUpperCase() + s.slice(1)),
+        'Submission Status',
+        ['#10B981', '#F59E0B', '#EF4444', '#3B82F6']
+    );
+
+    function updateSubmissionTrendChart(filterType, filterValue = 'all') {
+        console.log('Updating chart with filter:', filterType, filterValue);
+        
+        let labels = [];
+        let data = [];
+        let title = '';
+
+        switch(filterType) {
+            case 'daily':
+                const dates = Object.keys(dailySubmissions).sort();
+                labels = dates.map(date => {
+                    const [year, month, day] = date.split('-');
+                    const d = new Date(year, month - 1, day);
+                    return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                });
+                data = dates.map(date => dailySubmissions[date]);
+                title = 'Daily Submissions';
+                break;
+
+            case 'gender':
+                labels = Object.keys(genderAnalytics).map(gender => {
+                    if (gender === 'M') return 'Male';
+                    if (gender === 'F') return 'Female';
+                    return 'Other';
+                });
+                data = Object.values(genderAnalytics);
+                title = 'Gender Distribution';
+                break;
+
+            case 'age':
+                labels = Object.keys(ageAnalytics);
+                data = Object.values(ageAnalytics);
+                title = 'Age Distribution';
+                break;
+
+            case 'location':
+                labels = Object.keys(locationAnalytics);
+                data = Object.values(locationAnalytics);
+                title = 'Location Distribution';
+                break;
+        }
+
+        console.log('Chart data:', { labels, data, title });
+
+        // Calculate max value for y-axis
+        const maxValue = Math.max(...data);
+        const yAxisMax = Math.ceil(maxValue / 10) * 10;
+
+        // Calculate moving average
+        const movingAverage = calculateMovingAverage(data);
+
+        // Create gradient for the line
+        const gradient = submissionTrendCtx.getContext('2d').createLinearGradient(0, 0, 0, 400);
+        gradient.addColorStop(0, 'rgba(59, 130, 246, 0.5)');
+        gradient.addColorStop(1, 'rgba(59, 130, 246, 0)');
+
+        // Destroy existing chart if it exists
+        if (submissionTrendChart) {
+            submissionTrendChart.destroy();
+        }
+
+        try {
+            // Create new chart
+            submissionTrendChart = new Chart(submissionTrendCtx.getContext('2d'), {
+                type: filterType === 'daily' ? 'line' : 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: title,
+                            data: data,
+                            borderColor: 'rgb(59, 130, 246)',
+                            backgroundColor: filterType === 'daily' ? gradient : 'rgba(59, 130, 246, 0.5)',
+                            tension: 0.4,
+                            fill: filterType === 'daily',
+                            pointBackgroundColor: 'rgb(59, 130, 246)',
+                            pointBorderColor: '#fff',
+                            pointBorderWidth: 2,
+                            pointRadius: 4,
+                            pointHoverRadius: 6
+                        },
+                        {
+                            label: 'Moving Average',
+                            data: movingAverage,
+                            borderColor: 'rgb(239, 68, 68)',
+                            backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                            borderDash: [5, 5],
+                            tension: 0.4,
+                            fill: false,
+                            pointRadius: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: {
+                        duration: 0
+                    },
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#fff'
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: yAxisMax,
+                            min: 0,
+                            ticks: {
+                                stepSize: Math.ceil(yAxisMax / 5),
+                                color: '#9CA3AF',
+                                maxTicksLimit: 6
+                            },
+                            grid: {
+                                color: 'rgba(75, 85, 99, 0.2)'
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                color: '#9CA3AF',
+                                maxTicksLimit: filterType === 'daily' ? 10 : 8
+                            },
+                            grid: {
+                                color: 'rgba(75, 85, 99, 0.2)'
+                            }
+                        }
+                    }
+                }
+            });
+            console.log('Chart created successfully');
+        } catch (error) {
+            console.error('Error creating chart:', error);
+        }
+    }
+
+    // Initialize with daily view
+    updateSubmissionTrendChart('daily');
+
+    // Handle filter changes
+    document.getElementById('filterType').addEventListener('change', function(e) {
+        const filterType = e.target.value;
+        
+        // Show/hide relevant filter controls
+        document.getElementById('genderFilter').classList.toggle('hidden', filterType !== 'gender');
+        document.getElementById('ageFilter').classList.toggle('hidden', filterType !== 'age');
+        document.getElementById('locationFilter').classList.toggle('hidden', filterType !== 'location');
+        
+        // Update chart with selected filter
+        updateSubmissionTrendChart(filterType);
+    });
+
+    // Handle sub-filter changes
+    document.getElementById('genderSelect').addEventListener('change', function(e) {
+        updateSubmissionTrendChart('gender', e.target.value);
+    });
+
+    document.getElementById('ageSelect').addEventListener('change', function(e) {
+        updateSubmissionTrendChart('age', e.target.value);
+    });
+
+    document.getElementById('locationSelect').addEventListener('change', function(e) {
+        updateSubmissionTrendChart('location', e.target.value);
+    });
+});
+</script>
+{% endblock %}
+{% endblock %} 

@@ -1,0 +1,171 @@
+{% extends 'users/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8 text-gray-100">
+    <!-- Header Section -->
+    <div class="max-w-7xl mx-auto mb-8">
+        <div class="relative bg-gradient-to-br from-purple-700 to-blue-600 text-white p-8 rounded-2xl shadow-xl overflow-hidden">
+            <div class="absolute top-0 right-0 w-64 h-64 bg-purple-500 rounded-full opacity-30 blur-3xl"></div>
+            <div class="relative z-10">
+                <div class="flex justify-between items-start">
+                    <div>
+                        <h1 class="text-4xl font-bold mb-2">Welcome, {{ partner.name }}</h1>
+                        <p class="text-lg opacity-80">Manage your job postings and applications</p>
+                    </div>
+                    <a href="{% url 'initialize_job' %}" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 focus:ring-offset-gray-800 transition duration-300">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                        </svg>
+                        Post New Job
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Main Content -->
+        <div class="lg:col-span-2 space-y-8">
+            <!-- Quick Stats -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Active Jobs -->
+                <div class="bg-gray-800 rounded-xl shadow-xl border border-gray-700 p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-400">Active Jobs</p>
+                            <p class="text-3xl font-bold text-white mt-2">{{ active_jobs }}</p>
+                        </div>
+                        <div class="p-3 bg-purple-500 bg-opacity-20 rounded-lg">
+                            <svg class="w-8 h-8 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <a href="{% url 'initialize_job' %}" class="text-sm text-purple-400 hover:text-purple-300">Post a new job →</a>
+                    </div>
+                </div>
+
+                <!-- Total Applications -->
+                <div class="bg-gray-800 rounded-xl shadow-xl border border-gray-700 p-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm font-medium text-gray-400">Total Applications</p>
+                            <p class="text-3xl font-bold text-white mt-2">{{ total_applications }}</p>
+                        </div>
+                        <div class="p-3 bg-blue-500 bg-opacity-20 rounded-lg">
+                            <svg class="w-8 h-8 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="mt-4">
+                        <p class="text-sm text-gray-400">{{ recent_applications }} new in last 30 days</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Applications -->
+            <div class="bg-gray-800 rounded-xl shadow-xl border border-gray-700 overflow-hidden">
+                <div class="px-6 py-4 border-b border-gray-700 flex justify-between items-center">
+                    <h2 class="text-xl font-semibold text-white">Recent Applications</h2>
+                    <a href="#" class="text-sm text-purple-400 hover:text-purple-300">View all →</a>
+                </div>
+                <div class="p-6">
+                    <div class="space-y-4">
+                        {% for application in recent_applications_list %}
+                        <div class="flex items-center justify-between p-4 bg-gray-700 bg-opacity-50 rounded-lg">
+                            <div class="flex items-center space-x-4">
+                                <div class="flex-shrink-0">
+                                    <div class="w-10 h-10 rounded-full bg-purple-500 flex items-center justify-center">
+                                        <span class="text-white font-medium">{{ application.applicant.get_full_name|make_list|first }}</span>
+                                    </div>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-white">{{ application.applicant.get_full_name }}</p>
+                                    <p class="text-xs text-gray-400">{{ application.job.title }}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-4">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium 
+                                    {% if application.status == 'SUBMITTED' %}bg-blue-100 text-blue-800
+                                    {% elif application.status == 'UNDER_REVIEW' %}bg-yellow-100 text-yellow-800
+                                    {% elif application.status == 'SHORTLISTED' %}bg-purple-100 text-purple-800
+                                    {% elif application.status == 'INTERVIEWED' %}bg-indigo-100 text-indigo-800
+                                    {% elif application.status == 'OFFERED' %}bg-green-100 text-green-800
+                                    {% elif application.status == 'HIRED' %}bg-green-100 text-green-800
+                                    {% elif application.status == 'REJECTED' %}bg-red-100 text-red-800
+                                    {% elif application.status == 'WITHDRAWN' %}bg-gray-100 text-gray-800
+                                    {% else %}bg-gray-100 text-gray-800{% endif %}">
+                                    {{ application.get_status_display }}
+                                </span>
+                                <a href="{% url 'application_details' application.id %}" class="text-gray-400 hover:text-white">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                    </svg>
+                                </a>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <p class="text-gray-400 text-sm text-center py-4">No recent applications</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="space-y-8">
+            <!-- Application Status Overview -->
+            <div class="bg-gray-800 rounded-xl shadow-xl border border-gray-700 overflow-hidden">
+                <div class="px-6 py-4 border-b border-gray-700">
+                    <h2 class="text-xl font-semibold text-white">Application Status</h2>
+                </div>
+                <div class="p-6">
+                    <div class="space-y-4">
+                        {% for status in applications_by_status %}
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm font-medium text-gray-400">{{ status.status }}</span>
+                            <span class="text-sm font-medium text-white">{{ status.count }}</span>
+                        </div>
+                        {% empty %}
+                        <p class="text-gray-400 text-sm">No applications yet</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Jobs -->
+            <div class="bg-gray-800 rounded-xl shadow-xl border border-gray-700 overflow-hidden">
+                <div class="px-6 py-4 border-b border-gray-700">
+                    <h2 class="text-xl font-semibold text-white">Active Jobs</h2>
+                </div>
+                <div class="p-6">
+                    <div class="space-y-4">
+                        {% for job_data in jobs_with_applications %}
+                        <div class="p-4 bg-gray-700 bg-opacity-50 rounded-lg">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <h3 class="text-sm font-medium text-white">{{ job_data.job.title }}</h3>
+                                    <p class="text-xs text-gray-400 mt-1">{{ job_data.job.get_job_type_display }}</p>
+                                </div>
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                    {{ job_data.application_count }} applications
+                                </span>
+                            </div>
+                            <div class="mt-4 flex justify-between items-center">
+                                <a href="{% url 'job_details' job_data.job.id %}" class="text-sm text-purple-400 hover:text-purple-300">View details →</a>
+                                <span class="text-xs text-gray-400">{{ job_data.job.created_at|date:"M d, Y" }}</span>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <p class="text-gray-400 text-sm">No active jobs</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

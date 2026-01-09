@@ -1,0 +1,51 @@
+{% extends 'users/base.html' %}
+{% load static %}
+
+{% block title %}Uploaded Pictures - AICitizen{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <div class="flex justify-between items-center mb-6">
+        <h1 class="text-2xl font-bold">Uploaded Pictures</h1>
+        <a href="{% url 'users:picture_upload' %}" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium">
+            <i class="fas fa-plus mr-2"></i>Upload New Picture
+        </a>
+    </div>
+
+    {% if pictures %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for picture in pictures %}
+                <div class="bg-gray-800 rounded-lg overflow-hidden">
+                    <div class="relative">
+                        <img src="{{ picture.image.url }}" alt="Uploaded picture" class="w-full h-48 object-cover">
+                        {% if picture.is_verified %}
+                            <div class="absolute top-2 right-2 bg-green-500 text-white px-2 py-1 rounded-full text-xs">
+                                <i class="fas fa-check-circle mr-1"></i>Verified
+                            </div>
+                        {% else %}
+                            <div class="absolute top-2 right-2 bg-yellow-500 text-white px-2 py-1 rounded-full text-xs">
+                                <i class="fas fa-clock mr-1"></i>Pending
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="p-4">
+                        <p class="text-gray-300 text-sm mb-2">{{ picture.description|default:"No description" }}</p>
+                        <div class="text-xs text-gray-400">
+                            <p>Uploaded by: {{ picture.uploaded_by.get_full_name }}</p>
+                            <p>Date: {{ picture.uploaded_at|date:"M d, Y H:i" }}</p>
+                            {% if picture.is_verified %}
+                                <p>Verified by: {{ picture.verified_by.get_full_name }}</p>
+                                <p>Verified at: {{ picture.verified_at|date:"M d, Y H:i" }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="bg-gray-800 rounded-lg p-6 text-center">
+            <p class="text-gray-400">No pictures uploaded yet.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %} 

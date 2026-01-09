@@ -1,0 +1,194 @@
+{% extends 'users/base.html' %}
+{% load static %}
+{% load partner_extras %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-900 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-2xl font-bold text-white">Application Details</h1>
+                    <p class="mt-1 text-sm text-gray-400">ID: {{ application.id_number }}</p>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <a href="{% url 'job_details' application.job.id %}" class="inline-flex items-center px-4 py-2 bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition duration-300">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                        </svg>
+                        Back to Job
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Main Content -->
+            <div class="lg:col-span-2 space-y-8">
+                <!-- Application Information -->
+                <div class="bg-gray-800 rounded-xl shadow-xl border border-gray-700 overflow-hidden">
+                    <div class="px-6 py-4 border-b border-gray-700 flex justify-between items-center">
+                        <h2 class="text-xl font-semibold text-white">Application Information</h2>
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium
+                            {% if application.status == 'SUBMITTED' %}bg-blue-100 text-blue-800
+                            {% elif application.status == 'UNDER_REVIEW' %}bg-yellow-100 text-yellow-800
+                            {% elif application.status == 'SHORTLISTED' %}bg-purple-100 text-purple-800
+                            {% elif application.status == 'INTERVIEWED' %}bg-indigo-100 text-indigo-800
+                            {% elif application.status == 'OFFERED' %}bg-green-100 text-green-800
+                            {% elif application.status == 'HIRED' %}bg-green-100 text-green-800
+                            {% elif application.status == 'REJECTED' %}bg-red-100 text-red-800
+                            {% elif application.status == 'WITHDRAWN' %}bg-gray-100 text-gray-800
+                            {% else %}bg-gray-100 text-gray-800{% endif %}">
+                            {{ application.get_status_display }}
+                        </span>
+                    </div>
+                    <div class="p-6">
+                        <div class="space-y-6">
+                            {% for field in processed_data %}
+                                <div class="bg-gray-700/50 rounded-lg p-4">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <span class="text-sm font-medium text-gray-400">{{ field.label }}</span>
+                                        <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                                    </div>
+                                    {% if field.field_type == 'file' %}
+                                        <a href="{{ field.value }}" target="_blank" class="text-blue-400 hover:text-blue-300 transition duration-300">
+                                            View File
+                                        </a>
+                                    {% else %}
+                                        <p class="text-white">{{ field.value|default:"Not provided" }}</p>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cover Letter -->
+                {% if application.cover_letter %}
+                <div class="bg-gray-800 rounded-xl shadow-xl border border-gray-700 overflow-hidden">
+                    <div class="px-6 py-4 border-b border-gray-700">
+                        <h2 class="text-xl font-semibold text-white">Cover Letter</h2>
+                    </div>
+                    <div class="p-6">
+                        <div class="bg-gray-700/50 rounded-lg p-4">
+                            <div class="prose prose-invert max-w-none">
+                                {{ application.cover_letter|linebreaks }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Resume/CV -->
+                {% if application.resume %}
+                <div class="bg-gray-800 rounded-xl shadow-xl border border-gray-700 overflow-hidden">
+                    <div class="px-6 py-4 border-b border-gray-700">
+                        <h2 class="text-xl font-semibold text-white">Resume/CV</h2>
+                    </div>
+                    <div class="p-6">
+                        <div class="bg-gray-700/50 rounded-lg p-4">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center">
+                                    <svg class="w-8 h-8 text-gray-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                                    </svg>
+                            <div>
+                                        <p class="text-white font-medium">{{ application.resume.name|split:"/"|last }}</p>
+                                        <p class="text-sm text-gray-400">Uploaded on {{ application.created_at|date:"F d, Y" }}</p>
+                                    </div>
+                                </div>
+                                <a href="{{ application.resume.url }}" target="_blank" class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition duration-300">
+                                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                                            </svg>
+                                    View Resume
+                                        </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Sidebar -->
+            <div class="space-y-6">
+                <!-- Job Information -->
+                <div class="bg-gray-800 rounded-xl shadow-xl border border-gray-700 overflow-hidden">
+                    <div class="px-6 py-4 border-b border-gray-700 flex items-center">
+                        <svg class="w-6 h-6 text-gray-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                        </svg>
+                        <h2 class="text-xl font-semibold text-white">Job Information</h2>
+                    </div>
+                    <div class="p-6">
+                        <div class="space-y-4">
+                            <div>
+                                <h3 class="text-lg font-medium text-white">{{ application.job.title }}</h3>
+                                <p class="text-sm text-gray-400 flex items-center mt-1">
+                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                                    </svg>
+                                    {{ application.job.get_job_type_display }}
+                                </p>
+                            </div>
+                            <div class="flex items-center text-sm text-gray-400">
+                                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                </svg>
+                                {{ application.job.location }}
+                            </div>
+                            <div class="flex items-center text-sm text-gray-400">
+                                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                                </svg>
+                                {{ application.job.get_experience_level_display }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="bg-gray-800 rounded-xl shadow-xl border border-gray-700 overflow-hidden">
+                    <div class="px-6 py-4 border-b border-gray-700 flex items-center">
+                        <svg class="w-6 h-6 text-gray-400 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                        </svg>
+                        <h2 class="text-xl font-semibold text-white">Quick Actions</h2>
+                    </div>
+                    <div class="p-6">
+                        <div class="space-y-4">
+                            <!-- Status Update Form -->
+                            <form method="post" class="space-y-4">
+                                    {% csrf_token %}
+                                <div>
+                                    <label for="status" class="block text-sm font-medium text-gray-400 mb-2">Update Status</label>
+                                    <select name="status" id="status" class="w-full bg-gray-700 border border-gray-600 rounded-lg px-4 py-2 text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                        {% for status_code, status_name in application.STATUS_CHOICES %}
+                                            <option value="{{ status_code }}" {% if application.status == status_code %}selected{% endif %}>
+                                                {{ status_name }}
+                                                </option>
+                                        {% endfor %}
+                                    </select>
+                                    </div>
+                                <input type="hidden" name="action" value="update_status">
+                                <button type="submit" class="block w-full px-4 py-2 text-center bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition duration-300">
+                                    Update Status
+                                </button>
+                                </form>
+                            
+                            <a href="#" class="block w-full px-4 py-2 text-center bg-gray-700 hover:bg-gray-600 text-white rounded-lg transition duration-300">
+                                Download Application
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

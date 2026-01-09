@@ -1,0 +1,797 @@
+{% extends 'users/base.html' %}
+{% load static %}
+
+{% block title %}Manage Rejected Files - AICitizen{% endblock %}
+
+{% block meta_description %}Manage your rejected file uploads{% endblock %}
+
+{% block content %}
+<style>
+    .cards-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+        padding: 20px 0;
+    }
+
+    .card {
+        background: #fff;
+        border: none;
+        border-radius: 12px;
+        overflow: hidden;
+        height: 300px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+        position: relative;
+    }
+
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+
+    .card-image {
+        width: 100%;
+        height: 250px;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+        cursor: pointer;
+    }
+
+    .card:hover .card-image {
+        transform: scale(1.05);
+    }
+
+    .card-content {
+        padding: 15px;
+        background: linear-gradient(to bottom, rgba(255,255,255,0.95), #fff);
+    }
+
+    .card-title {
+        font-size: 1.1rem;
+        margin-bottom: 8px;
+        color: #2c3e50;
+        font-weight: 600;
+    }
+
+    .card-text {
+        font-size: 0.9rem;
+        color: #666;
+        margin: 5px 0;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .card-text i {
+        color: #3498db;
+        font-size: 0.8rem;
+    }
+
+    .card-text small {
+        color: #7f8c8d;
+    }
+
+    .status-badge {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: rgba(231, 76, 60, 0.9);
+        color: white;
+        padding: 5px 10px;
+        border-radius: 15px;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+
+    /* Modal Styles */
+    .modal-xl {
+        max-width: 1200px;
+    }
+
+    .custom-modal-content {
+        background-color: #1a1a1a;
+        padding: 0;
+        border-radius: 15px;
+        border: none;
+        width: 90%;
+        max-width: 1200px;
+        position: relative;
+        color: #fff;
+    }
+
+    .close-modal {
+        position: absolute;
+        right: 15px;
+        top: 15px;
+        font-size: 28px;
+        cursor: pointer;
+        color: #fff;
+        z-index: 1001;
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        transition: all 0.2s ease;
+    }
+
+    .close-modal:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+        transform: scale(1.1);
+    }
+
+    .modal-title {
+        margin: 0;
+        padding: 20px;
+        color: #fff;
+        font-size: 1.4rem;
+        font-weight: 600;
+        border-bottom: 1px solid #444;
+    }
+
+    .modal-body {
+        padding: 0;
+        display: flex;
+        flex-direction: row;
+        gap: 20px;
+    }
+
+    .image-preview {
+        flex: 1;
+        padding: 20px;
+        background: #2a2a2a;
+        border-radius: 0 0 0 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 500px;
+    }
+
+    .image-preview img {
+        max-width: 100%;
+        max-height: 500px;
+        object-fit: contain;
+        border-radius: 8px;
+        transition: transform 0.3s ease;
+    }
+
+    .image-preview img:hover {
+        transform: scale(1.05);
+    }
+
+    .form-container {
+        flex: 1;
+        padding: 20px;
+        background: #2a2a2a;
+        border-radius: 0 0 15px 0;
+        overflow-y: auto;
+        max-height: 500px;
+    }
+
+    .form-group {
+        margin-bottom: 24px;
+        position: relative;
+    }
+
+    .form-label {
+        display: block;
+        font-weight: 500;
+        color: #fff;
+        margin-bottom: 8px;
+        font-size: 0.95rem;
+        letter-spacing: 0.3px;
+    }
+
+    .form-label .required-mark {
+        color: #ff4d4d;
+        margin-left: 4px;
+    }
+
+    .form-control {
+        background-color: #333;
+        border: 1px solid #444;
+        color: #fff;
+        border-radius: 8px;
+        padding: 12px 16px;
+        width: 100%;
+        font-size: 0.95rem;
+        transition: all 0.2s ease;
+    }
+
+    .form-control:hover {
+        border-color: #555;
+    }
+
+    .form-control:focus {
+        background-color: #333;
+        border-color: #3498db;
+        color: #fff;
+        box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        outline: none;
+    }
+
+    .form-control::placeholder {
+        color: #888;
+        font-size: 0.9rem;
+    }
+
+    .form-text {
+        display: block;
+        color: #888;
+        font-size: 0.85rem;
+        margin-top: 6px;
+        line-height: 1.4;
+        font-style: italic;
+    }
+
+    textarea.form-control {
+        min-height: 100px;
+        resize: vertical;
+    }
+
+    input[type="date"].form-control {
+        padding: 10px 16px;
+    }
+
+    input[type="number"].form-control {
+        padding: 10px 16px;
+    }
+
+    /* Form section styling */
+    .form-section {
+        margin-bottom: 32px;
+        padding-bottom: 24px;
+        border-bottom: 1px solid #444;
+    }
+
+    .form-section:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
+    }
+
+    .form-section-title {
+        color: #fff;
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 20px;
+        padding-bottom: 8px;
+        border-bottom: 2px solid #3498db;
+    }
+
+    .modal-footer {
+        padding: 15px 20px;
+        background: #2a2a2a;
+        border-top: 1px solid #444;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-radius: 0 0 15px 15px;
+    }
+
+    .modal-footer .btn-danger {
+        background-color: #dc3545;
+        border-color: #dc3545;
+        color: white;
+        padding: 8px 16px;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+
+    .modal-footer .btn-danger:hover {
+        background-color: #c82333;
+        border-color: #bd2130;
+        transform: translateY(-1px);
+    }
+
+    .modal-footer .form-control {
+        background-color: #333;
+        border: 1px solid #444;
+        color: #fff;
+        border-radius: 8px;
+        padding: 8px 12px;
+        height: 38px;
+    }
+
+    .modal-footer .form-control:focus {
+        border-color: #dc3545;
+        box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+    }
+
+    .btn-primary {
+        background-color: #3498db;
+        border-color: #3498db;
+    }
+
+    .btn-primary:hover {
+        background-color: #2980b9;
+        border-color: #2980b9;
+    }
+
+    @media (max-width: 992px) {
+        .modal-body {
+            flex-direction: column;
+        }
+        
+        .image-preview, .form-container {
+            border-radius: 0;
+        }
+        
+        .image-preview {
+            min-height: 300px;
+        }
+    }
+
+    /* Add new modal styles */
+    .custom-modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .modal-image-container {
+        height: 600px;
+        overflow: hidden;
+    }
+
+    .modal-image {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+    }
+
+    .modal-form-container {
+        padding: 20px;
+        height: 600px;
+        overflow-y: auto;
+    }
+
+    .form-title {
+        color: #2c3e50;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #3498db;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-text {
+        color: #888;
+    }
+
+    /* Add these styles to your existing styles */
+    .full-page-image {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.9);
+        z-index: 2000;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .full-page-image img {
+        max-width: 90%;
+        max-height: 90vh;
+        object-fit: contain;
+    }
+
+    .close-full-image {
+        position: absolute;
+        top: 20px;
+        right: 30px;
+        color: white;
+        font-size: 40px;
+        font-weight: bold;
+        cursor: pointer;
+        z-index: 2001;
+    }
+
+    .close-full-image:hover {
+        color: #ccc;
+    }
+</style>
+
+<div class="container mt-4">
+    <h2>Manage Rejected Files</h2>
+    
+    {% if messages %}
+    <div class="messages">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Rejected Files Grid -->
+    <div class="cards-grid">
+        {% for image in page_obj %}
+        <div class="card">
+            <span class="status-badge">Rejected</span>
+            <img src="{{ image.image.url }}" 
+                 class="card-image" 
+                 alt="Uploaded image"
+                 data-bs-toggle="modal" 
+                 data-bs-target="#imageModal{{ image.id }}"
+                 data-upload-id="{{ image.id }}" style="cursor: pointer;">
+            <div class="card-content">
+                <h5 class="card-title">File #{{ forloop.counter }}</h5>
+                <p class="card-text">
+                    <i class="fas fa-calendar"></i>
+                    <small>Uploaded on: {{ image.uploaded_at|date:"F j, Y" }}</small>
+                </p>
+                {% if image.topic %}
+                <p class="card-text">
+                    <i class="fas fa-folder"></i>
+                    <small>Topic: {{ image.topic.title }}</small>
+                </p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Modal for each image -->
+      
+        {% empty %}
+        <div class="alert alert-info">
+            No rejected files to manage.
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if page_obj.has_other_pages %}
+    <nav aria-label="Page navigation" class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+            </li>
+            {% endif %}
+
+            {% for num in page_obj.paginator.page_range %}
+            <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+            </li>
+            {% endfor %}
+
+            {% if page_obj.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+
+<!-- Add the modal HTML -->
+<div id="uploadModal" class="custom-modal">
+    <div class="custom-modal-content">
+        <span class="close-modal">&times;</span>
+        <h3 class="modal-title">Upload Details</h3>
+        <div class="modal-body">
+            <div class="image-preview">
+                <img id="modalImage" src="" alt="Uploaded image" class="img-fluid rounded">
+            </div>
+            <div class="form-container">
+                <form id="updateForm" method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="image_id" id="modalUploadId">
+                    
+                    <div class="form-section">
+                        <h4 class="form-section-title">User Information</h4>
+                        <div class="form-group">
+                            <label for="id_number" class="form-label">
+                                ID Number
+                                <span class="required-mark">*</span>
+                            </label>
+                            <input type="text" 
+                                   class="form-control" 
+                                   id="id_number" 
+                                   name="id_number"
+                                   placeholder="Enter ID number"
+                                   required>
+                            <small class="form-text">Please enter the ID number of the user who submitted this form.</small>
+                        </div>
+                    </div>
+                    
+                    {% if topic_form_fields %}
+                    <div class="form-section">
+                        <h4 class="form-section-title">Topic Information</h4>
+                        <div class="form-fields">
+                            {% for topic_field in topic_form_fields %}
+                            <div class="form-group">
+                                <label for="{{ topic_field.field.name }}" class="form-label">
+                                    {{ topic_field.field.label }}
+                                    {% if topic_field.field.is_required %}
+                                    <span class="required-mark">*</span>
+                                    {% endif %}
+                                </label>
+                                {% if topic_field.field.field_type == 'text' %}
+                                    <input type="text" 
+                                           class="form-control" 
+                                           id="{{ topic_field.field.name }}" 
+                                           name="{{ topic_field.field.name }}"
+                                           placeholder="Enter {{ topic_field.field.label|lower }}"
+                                           {% if topic_field.field.is_required %}required{% endif %}>
+                                {% elif topic_field.field.field_type == 'textarea' %}
+                                    <textarea class="form-control" 
+                                              id="{{ topic_field.field.name }}" 
+                                              name="{{ topic_field.field.name }}"
+                                              placeholder="Enter {{ topic_field.field.label|lower }}"
+                                              {% if topic_field.field.is_required %}required{% endif %}></textarea>
+                                {% elif topic_field.field.field_type == 'number' %}
+                                    <input type="number" 
+                                           class="form-control" 
+                                           id="{{ topic_field.field.name }}" 
+                                           name="{{ topic_field.field.name }}"
+                                           placeholder="Enter {{ topic_field.field.label|lower }}"
+                                           {% if topic_field.field.is_required %}required{% endif %}>
+                                {% elif topic_field.field.field_type == 'date' %}
+                                    <input type="date" 
+                                           class="form-control" 
+                                           id="{{ topic_field.field.name }}" 
+                                           name="{{ topic_field.field.name }}"
+                                           {% if topic_field.field.is_required %}required{% endif %}>
+                                {% elif topic_field.field.field_type == 'select' %}
+                                    <select class="form-control" 
+                                            id="{{ topic_field.field.name }}" 
+                                            name="{{ topic_field.field.name }}"
+                                            {% if topic_field.field.is_required %}required{% endif %}>
+                                        <option value="">Select {{ topic_field.field.label|lower }}</option>
+                                        {% for option in topic_field.options %}
+                                            <option value="{{ option }}">{{ option }}</option>
+                                        {% endfor %}
+                                    </select>
+                                {% endif %}
+                                {% if topic_field.field.help_text %}
+                                <small class="form-text">{{ topic_field.field.help_text }}</small>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="form-section">
+                        <h4 class="form-section-title">Additional Information</h4>
+                        <div class="form-group">
+                            <label for="explanation" class="form-label">
+                                Explanation
+                                <span class="required-mark">*</span>
+                            </label>
+                            <textarea class="form-control" 
+                                      id="explanation" 
+                                      name="explanation" 
+                                      rows="3" 
+                                      placeholder="Please provide an explanation for this update"
+                                      required></textarea>
+                            <small class="form-text">Provide a detailed explanation for the changes made to this submission.</small>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <div class="d-flex align-items-center gap-2">
+                <div class="form-group mb-0" style="width: 200px;">
+                    <input class="form-control" 
+                           type="text" 
+                           name="rejectid_number" 
+                           id="rejectid_number"
+                           placeholder="Enter ID number to reject">
+                </div>
+                <button type="button" class="btn btn-danger" onclick="rejectUpload()">
+                    <i class="fas fa-times me-1"></i>Reject Upload
+                </button>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="submitForm()">Submit</button>
+        </div>
+    </div>
+</div>
+
+<!-- Full page image view -->
+<div id="fullPageImage" class="full-page-image" style="display: none;">
+    <span class="close-full-image">&times;</span>
+    <img id="fullPageImageContent" src="" alt="Full size image">
+</div>
+
+<script>
+// Function to reject upload - moved outside DOMContentLoaded
+function rejectUpload() {
+    const form = document.getElementById('updateForm');
+    if (!form) {
+        console.error('Form not found');
+        alert('Error: Form not found');
+        return;
+    }
+
+    const formData = new FormData(form);
+    const imageId = formData.get('image_id');
+    const rejectIdNumber = document.getElementById('rejectid_number').value;
+    
+    if (!imageId) {
+        console.error('No image ID found');
+        alert('Error: No image ID found');
+        return;
+    }
+
+    if (!rejectIdNumber) {
+        alert('Please enter your ID number to reject the upload');
+        return;
+    }
+
+    // Add the reject ID number to the form data
+    formData.append('id_number', rejectIdNumber);
+
+    console.log('Rejecting upload with image ID:', imageId);
+    const url = '{% url "reject_upload" 0 %}'.replace('0', imageId);
+    console.log('Submitting to URL:', url);
+
+    fetch(url, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        }
+    })
+    .then(response => {
+        console.log('Response received:', response);
+        return response.json();
+    })
+    .then(data => {
+        console.log('Data received:', data);
+        if (data.status === 'success') {
+            alert('Upload rejected successfully!');
+            window.location.reload();
+        } else {
+            alert('Error: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error details:', error);
+        alert('An error occurred while rejecting. Check console for details.');
+    });
+}
+
+// Function to submit form - moved outside DOMContentLoaded
+function submitForm() {
+    console.log('Submit button clicked');
+    const form = document.getElementById('updateForm');
+    if (!form) {
+        console.error('Form not found');
+        alert('Error: Form not found');
+        return;
+    }
+
+    const formData = new FormData(form);
+    const imageId = formData.get('image_id');
+    if (!imageId) {
+        console.error('No image ID found');
+        alert('Error: No image ID found');
+        return;
+    }
+
+    console.log('Submitting form with image ID:', imageId);
+    const url = '{% url "update_image_explanation" 0 %}'.replace('0', imageId);
+    console.log('Submitting to URL:', url);
+
+    fetch(url, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        }
+    })
+    .then(response => {
+        console.log('Response received:', response);
+        return response.json();
+    })
+    .then(data => {
+        console.log('Data received:', data);
+        if (data.status === 'success') {
+            alert('Update successful!');
+            window.location.reload();
+        } else {
+            alert('Error: ' + data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error details:', error);
+        alert('An error occurred while updating. Check console for details.');
+    });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const images = document.querySelectorAll('.card-image');
+    const modal = document.getElementById('uploadModal');
+    const closeBtn = document.querySelector('.close-modal');
+    const fullPageImage = document.getElementById('fullPageImage');
+    const fullPageImageContent = document.getElementById('fullPageImageContent');
+    const closeFullImage = document.querySelector('.close-full-image');
+    const modalImage = document.getElementById('modalImage');
+    const submitButton = document.querySelector('.btn-primary');
+    
+    // Function to show modal
+    function showModal(uploadId, imageUrl) {
+        document.getElementById('modalUploadId').value = uploadId;
+        modalImage.src = imageUrl;
+        modal.style.display = 'flex';
+    }
+    
+    // Function to close modal
+    function closeModal() {
+        modal.style.display = 'none';
+        document.getElementById('updateForm').reset();
+        document.getElementById('rejectid_number').value = '';
+    }
+    
+    // Function to show full page image
+    function showFullPageImage(imageUrl) {
+        fullPageImageContent.src = imageUrl;
+        fullPageImage.style.display = 'flex';
+    }
+    
+    // Function to close full page image
+    function closeFullPageImage() {
+        fullPageImage.style.display = 'none';
+    }
+    
+    // Add click event to images
+    images.forEach(image => {
+        image.addEventListener('click', function(e) {
+            e.preventDefault();
+            const uploadId = this.getAttribute('data-upload-id');
+            const imageUrl = this.getAttribute('src');
+            showModal(uploadId, imageUrl);
+        });
+    });
+    
+    // Add click event to modal image
+    modalImage.addEventListener('click', function() {
+        showFullPageImage(this.src);
+    });
+    
+    // Close modal when clicking the close button
+    closeBtn.addEventListener('click', closeModal);
+    
+    // Close full page image when clicking the close button
+    closeFullImage.addEventListener('click', closeFullPageImage);
+    
+    // Close modal when clicking outside
+    window.addEventListener('click', function(e) {
+        if (e.target === modal) {
+            closeModal();
+        }
+        if (e.target === fullPageImage) {
+            closeFullPageImage();
+        }
+    });
+
+    // Add click event listener to submit button
+    if (submitButton) {
+        submitButton.addEventListener('click', function(e) {
+            e.preventDefault();
+            console.log('Submit button clicked via event listener');
+            submitForm();
+        });
+    }
+});
+</script>
+{% endblock %}

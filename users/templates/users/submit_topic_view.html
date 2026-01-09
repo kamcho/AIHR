@@ -1,0 +1,131 @@
+{% extends 'users/base.html' %}
+{% load static %}
+
+{% block title %}Submit Your View - {{ topic.title }}{% endblock %}
+
+{% block meta_description %}Submit your views on {{ topic.title }}{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <!-- Back Button -->
+    <div class="mb-6">
+        <a href="{% url 'topic_detail' topic.slug %}" class="inline-flex items-center text-blue-500 hover:text-blue-400">
+            <i class="fas fa-arrow-left mr-2"></i>
+            Back to Topic
+        </a>
+    </div>
+
+    <!-- Submission Form Card -->
+    <div class="bg-gray-800 rounded-lg p-6 mb-8">
+        <div class="mb-6">
+            <h1 class="text-3xl font-bold text-white mb-2">Submit Your View</h1>
+            <p class="text-gray-400">Topic: {{ topic.title }}</p>
+        </div>
+
+        {% if messages %}
+        <div class="mb-6">
+            {% for message in messages %}
+            <div class="p-4 rounded-lg {% if message.tags == 'success' %}bg-green-900/30 text-green-400{% elif message.tags == 'error' %}bg-red-900/30 text-red-400{% else %}bg-blue-900/30 text-blue-400{% endif %}">
+                <div class="flex items-center">
+                    {% if message.tags == 'success' %}
+                    <i class="fas fa-check-circle mr-2"></i>
+                    {% elif message.tags == 'error' %}
+                    <i class="fas fa-exclamation-circle mr-2"></i>
+                    {% else %}
+                    <i class="fas fa-info-circle mr-2"></i>
+                    {% endif %}
+                    {{ message }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="POST" class="needs-validation" novalidate>
+            {% csrf_token %}
+            
+            {% for field in form_fields %}
+            <div class="mb-6">
+                <label for="{{ field.field.name }}" class="block text-sm font-medium text-gray-300 mb-2">
+                    {{ field.field.label }}
+                    {% if field.field.is_required %}
+                    <span class="text-red-500">*</span>
+                    {% endif %}
+                </label>
+
+                {% if field.field.field_type == 'text' %}
+                <input type="text" 
+                       class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                       id="{{ field.field.name }}" 
+                       name="{{ field.field.name }}"
+                       placeholder="Enter {{ field.field.label|lower }}"
+                       {% if field.field.is_required %}required{% endif %}>
+                {% elif field.field.field_type == 'textarea' %}
+                <textarea class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          id="{{ field.field.name }}" 
+                          name="{{ field.field.name }}"
+                          rows="4"
+                          placeholder="Enter {{ field.field.label|lower }}"
+                          {% if field.field.is_required %}required{% endif %}></textarea>
+                {% elif field.field.field_type == 'number' %}
+                <input type="number" 
+                       class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                       id="{{ field.field.name }}" 
+                       name="{{ field.field.name }}"
+                       placeholder="Enter {{ field.field.label|lower }}"
+                       {% if field.field.is_required %}required{% endif %}>
+                {% elif field.field.field_type == 'date' %}
+                <input type="date" 
+                       class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                       id="{{ field.field.name }}" 
+                       name="{{ field.field.name }}"
+                       {% if field.field.is_required %}required{% endif %}>
+                {% elif field.field.field_type == 'select' %}
+                <select class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                        id="{{ field.field.name }}" 
+                        name="{{ field.field.name }}"
+                        {% if field.field.is_required %}required{% endif %}>
+                    <option value="">Select {{ field.field.label|lower }}</option>
+                    {% for option in field.options %}
+                    <option value="{{ option }}">{{ option }}</option>
+                    {% endfor %}
+                </select>
+                {% endif %}
+
+                {% if field.field.help_text %}
+                <p class="mt-1 text-sm text-gray-400">{{ field.field.help_text }}</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <div class="flex justify-between items-center mt-8">
+                <a href="{% url 'topic_detail' topic.slug %}" class="px-6 py-3 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition-colors duration-200">
+                    <i class="fas fa-arrow-left mr-2"></i>Cancel
+                </a>
+                <button type="submit" class="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors duration-200">
+                    <i class="fas fa-paper-plane mr-2"></i>Submit Response
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// Form validation
+(function() {
+    'use strict';
+    window.addEventListener('load', function() {
+        var forms = document.getElementsByClassName('needs-validation');
+        Array.prototype.filter.call(forms, function(form) {
+            form.addEventListener('submit', function(event) {
+                if (form.checkValidity() === false) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+        });
+    }, false);
+})();
+</script>
+{% endblock %} 

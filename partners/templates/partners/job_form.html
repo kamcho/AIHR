@@ -1,0 +1,126 @@
+{% extends 'users/base.html' %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8 text-gray-100">
+    <!-- Hero Section -->
+    <div class="max-w-4xl mx-auto mb-8">
+        <div class="relative bg-gradient-to-br from-purple-700 to-blue-600 text-white p-8 rounded-2xl shadow-xl overflow-hidden">
+            <div class="absolute top-0 right-0 w-64 h-64 bg-purple-500 rounded-full opacity-30 blur-3xl"></div>
+            <div class="relative z-10">
+                <h1 class="text-4xl font-bold mb-4">Edit Job Posting</h1>
+                <p class="text-lg opacity-80">Update the details of your job posting to attract the right candidates.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form Section -->
+    <div class="max-w-2xl mx-auto">
+        <div class="bg-gray-800 rounded-xl shadow-xl border border-gray-700">
+            <div class="px-6 py-4 border-b border-gray-700">
+                <h2 class="text-xl font-semibold text-white">Job Details</h2>
+                <p class="text-gray-400 text-sm mt-1">Update the information about your job opening</p>
+            </div>
+            
+            <form method="post" class="p-6 space-y-6">
+                {% csrf_token %}
+                
+                <!-- Job Title -->
+                <div class="space-y-2">
+                    <label for="title" class="block text-sm font-medium text-gray-300">
+                        Job Title <span class="text-red-400">*</span>
+                    </label>
+                    <input type="text" 
+                           name="title" 
+                           id="title" 
+                           value="{{ form.title.value|default:'' }}"
+                           required
+                           class="w-full bg-gray-700 border-gray-600 text-white rounded-lg shadow-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 sm:text-sm py-2.5 px-3"
+                           placeholder="e.g., Senior Software Engineer">
+                    {% if form.title.errors %}
+                    <p class="text-red-400 text-sm">{{ form.title.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Job Type -->
+                <div class="space-y-2">
+                    <label for="job_type" class="block text-sm font-medium text-gray-300">
+                        Job Type <span class="text-red-400">*</span>
+                    </label>
+                    <select name="job_type" 
+                            id="job_type" 
+                            required
+                            class="w-full bg-gray-700 border-gray-600 text-white rounded-lg shadow-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 sm:text-sm py-2.5 px-3">
+                        <option value="">Select job type</option>
+                        {% for value, label in form.fields.job_type.choices %}
+                        <option value="{{ value }}" {% if form.job_type.value == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                    {% if form.job_type.errors %}
+                    <p class="text-red-400 text-sm">{{ form.job_type.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Location -->
+                <div class="space-y-2">
+                    <label for="location" class="block text-sm font-medium text-gray-300">
+                        Location <span class="text-red-400">*</span>
+                    </label>
+                    <input type="text" 
+                           name="location" 
+                           id="location" 
+                           value="{{ form.location.value|default:'' }}"
+                           required
+                           class="w-full bg-gray-700 border-gray-600 text-white rounded-lg shadow-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 sm:text-sm py-2.5 px-3"
+                           placeholder="e.g., New York, NY or Remote">
+                    {% if form.location.errors %}
+                    <p class="text-red-400 text-sm">{{ form.location.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Job Description -->
+                <div class="space-y-2">
+                    <label for="description" class="block text-sm font-medium text-gray-300">
+                        Job Description <span class="text-red-400">*</span>
+                    </label>
+                    <textarea name="description" 
+                              id="description" 
+                              required
+                              rows="6"
+                              class="w-full bg-gray-700 border-gray-600 text-white rounded-lg shadow-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 sm:text-sm py-2.5 px-3"
+                              placeholder="Describe the role, responsibilities, and requirements...">{{ form.description.value|default:'' }}</textarea>
+                    {% if form.description.errors %}
+                    <p class="text-red-400 text-sm">{{ form.description.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <!-- Status -->
+                <div class="flex items-center space-x-3">
+                    <input type="checkbox" 
+                           name="is_active" 
+                           id="is_active" 
+                           {% if form.is_active.value %}checked{% endif %}
+                           class="h-4 w-4 text-purple-600 focus:ring-purple-500 border-gray-600 rounded bg-gray-700">
+                    <label for="is_active" class="text-sm font-medium text-gray-300">
+                        This job posting is active
+                    </label>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="pt-6 border-t border-gray-700">
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <button type="submit" class="w-full sm:w-auto bg-gradient-to-br from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white px-6 py-3 rounded-lg font-semibold shadow-md transition duration-300 flex items-center justify-center">
+                            <span>Save Changes</span>
+                            <svg class="ml-2 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                            </svg>
+                        </button>
+                        <a href="{% url 'job_details' object.pk %}" class="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 border border-gray-600 text-sm font-medium rounded-lg text-gray-300 bg-gray-700 hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 focus:ring-offset-gray-800 transition duration-300">
+                            Cancel
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

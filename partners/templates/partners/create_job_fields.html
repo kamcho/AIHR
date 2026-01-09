@@ -1,0 +1,294 @@
+{% extends 'users/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-10 col-lg-8">
+            <div class="card shadow-lg p-4" style="background-color: #27293d; color: #e0e0e0; border-radius: 15px;">
+                <div class="card-body">
+                    <h2 class="card-title text-center mb-4" style="color: #f8f9fa;">Add Application Fields for "{{ job.title }}"</h2>
+                    <p class="text-center text-muted mb-4">Define the fields applicants will need to fill out for this job. Drag and drop to reorder.</p>
+
+                    <div id="formFieldsContainer" class="mb-4" style="border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 10px; padding: 15px; background-color: #1a1a2e;">
+                        {% for field in existing_fields %}
+                        <div class="form-field-item p-3 mb-2 d-flex align-items-center justify-content-between" style="background-color: #33364f; border-radius: 8px;" data-name="{{ field.name }}" data-label="{{ field.label }}" data-type="{{ field.field_type }}" data-required="{{ field.required|lower }}" data-help_text="{{ field.help_text|default_if_none:'' }}" data-options='{{ field.options|safe }}'>
+                            <div>
+                                <strong>{{ field.label }}</strong> ({{ field.get_field_type_display }})
+                                {% if not field.required %}<span class="badge bg-secondary ms-2">Optional</span>{% endif %}
+                                {% if field.help_text %}<small class="text-muted d-block">{{ field.help_text }}</small>{% endif %}
+                                {% if field.field_type == 'select' or field.field_type == 'radio' or field.field_type == 'checkbox' %}
+                                    <small class="text-muted d-block">Options: {{ field.options|join:', ' }}</small>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <button type="button" class="btn btn-sm btn-outline-info edit-field-btn me-2"><i class="fas fa-edit"></i></button>
+                                <button type="button" class="btn btn-sm btn-outline-danger remove-field-btn"><i class="fas fa-times"></i></button>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <p class="text-center text-muted m-0">No custom fields added yet. Click 'Add New Field' below.</p>
+                        {% endfor %}
+                    </div>
+
+                    <button type="button" class="btn btn-outline-primary w-100 mb-4" data-bs-toggle="modal" data-bs-target="#addFieldModal">
+                        <i class="fas fa-plus me-2"></i>Add New Field
+                    </button>
+
+                    <form id="finalApplicationFieldsForm" method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="fields_data" id="fieldsDataInput">
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">Save Application Fields</button>
+                            <a href="{% url 'partners:job_details' job.pk %}" class="btn btn-outline-secondary btn-lg">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Add Field Modal -->
+<div class="modal fade" id="addFieldModal" tabindex="-1" aria-labelledby="addFieldModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="background-color: #27293d; color: #e0e0e0;">
+            <div class="modal-header" style="border-color: rgba(255, 255, 255, 0.08);">
+                <h5 class="modal-title" id="addFieldModalLabel" style="color: #f8f9fa;">Add/Edit Custom Field</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="fieldForm">
+                    <div class="mb-3">
+                        <label for="fieldName" class="form-label">Field Name (internal, e.g., 'first_name')</label>
+                        <input type="text" class="form-control" id="fieldName" required style="background-color: #1a1a2e; color: #e0e0e0; border-color: rgba(255, 255, 255, 0.1);">
+                    </div>
+                    <div class="mb-3">
+                        <label for="fieldLabel" class="form-label">Field Label (displayed to applicant)</label>
+                        <input type="text" class="form-control" id="fieldLabel" required style="background-color: #1a1a2e; color: #e0e0e0; border-color: rgba(255, 255, 255, 0.1);">
+                    </div>
+                    <div class="mb-3">
+                        <label for="fieldType" class="form-label">Field Type</label>
+                        <select class="form-select" id="fieldType" style="background-color: #1a1a2e; color: #e0e0e0; border-color: rgba(255, 255, 255, 0.1);">
+                            {% for type_value, type_label in field_types %}
+                            <option value="{{ type_value }}">{{ type_label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3" id="optionsContainer" style="display: none;">
+                        <label for="fieldOptions" class="form-label">Options (comma-separated, e.g., 'Option 1, Option 2')</label>
+                        <input type="text" class="form-control" id="fieldOptions" style="background-color: #1a1a2e; color: #e0e0e0; border-color: rgba(255, 255, 255, 0.1);">
+                    </div>
+                    <div class="mb-3">
+                        <label for="fieldHelpText" class="form-label">Help Text (optional)</label>
+                        <textarea class="form-control" id="fieldHelpText" rows="2" style="background-color: #1a1a2e; color: #e0e0e0; border-color: rgba(255, 255, 255, 0.1);"></textarea>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" id="fieldRequired" checked>
+                        <label class="form-check-label" for="fieldRequired">Required Field</label>
+                    </div>
+                    <input type="hidden" id="editingFieldIndex">
+                </form>
+            </div>
+            <div class="modal-footer" style="border-color: rgba(255, 255, 255, 0.08);">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="saveFieldBtn">Save Field</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.14.0/Sortable.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const formFieldsContainer = document.getElementById('formFieldsContainer');
+    const addFieldModal = new bootstrap.Modal(document.getElementById('addFieldModal'));
+    const fieldForm = document.getElementById('fieldForm');
+    const saveFieldBtn = document.getElementById('saveFieldBtn');
+    const fieldNameInput = document.getElementById('fieldName');
+    const fieldLabelInput = document.getElementById('fieldLabel');
+    const fieldTypeSelect = document.getElementById('fieldType');
+    const fieldHelpTextInput = document.getElementById('fieldHelpText');
+    const fieldRequiredCheckbox = document.getElementById('fieldRequired');
+    const optionsContainer = document.getElementById('optionsContainer');
+    const fieldOptionsInput = document.getElementById('fieldOptions');
+    const editingFieldIndexInput = document.getElementById('editingFieldIndex');
+    const fieldsDataInput = document.getElementById('fieldsDataInput');
+
+    let fields = [];
+
+    // Initialize Sortable.js
+    new Sortable(formFieldsContainer, {
+        animation: 150,
+        ghostClass: 'sortable-ghost',
+        onEnd: function(evt) {
+            updateHiddenInput();
+        }
+    });
+
+    // Load existing fields on page load
+    document.querySelectorAll('.form-field-item').forEach(item => {
+        fields.push({
+            name: item.dataset.name,
+            label: item.dataset.label,
+            type: item.dataset.type,
+            required: item.dataset.required === 'true',
+            help_text: item.dataset.help_text,
+            options: JSON.parse(item.dataset.options || 'null')
+        });
+    });
+    updateHiddenInput();
+
+    fieldTypeSelect.addEventListener('change', function() {
+        if (this.value === 'select' || this.value === 'radio' || this.value === 'checkbox') {
+            optionsContainer.style.display = 'block';
+            fieldOptionsInput.setAttribute('required', 'true');
+        } else {
+            optionsContainer.style.display = 'none';
+            fieldOptionsInput.removeAttribute('required');
+            fieldOptionsInput.value = ''; // Clear options if not relevant
+        }
+    });
+
+    saveFieldBtn.addEventListener('click', function() {
+        if (!fieldForm.checkValidity()) {
+            fieldForm.classList.add('was-validated');
+            return;
+        }
+
+        const newField = {
+            name: fieldNameInput.value,
+            label: fieldLabelInput.value,
+            type: fieldTypeSelect.value,
+            help_text: fieldHelpTextInput.value,
+            required: fieldRequiredCheckbox.checked,
+            options: (fieldTypeSelect.value === 'select' || fieldTypeSelect.value === 'radio' || fieldTypeSelect.value === 'checkbox') 
+                       ? fieldOptionsInput.value.split(',').map(item => item.trim()) 
+                       : null
+        };
+
+        const editingIndex = editingFieldIndexInput.value;
+        if (editingIndex === '') {
+            // Add new field
+            fields.push(newField);
+        } else {
+            // Update existing field
+            fields[parseInt(editingIndex)] = newField;
+        }
+
+        renderFields();
+        updateHiddenInput();
+        addFieldModal.hide();
+    });
+
+    function renderFields() {
+        formFieldsContainer.innerHTML = '';
+        if (fields.length === 0) {
+            formFieldsContainer.innerHTML = '<p class="text-center text-muted m-0">No custom fields added yet. Click \'Add New Field\' below.</p>';
+        }
+        fields.forEach((field, index) => {
+            const item = document.createElement('div');
+            item.classList.add('form-field-item', 'p-3', 'mb-2', 'd-flex', 'align-items-center', 'justify-content-between');
+            item.style.cssText = "background-color: #33364f; border-radius: 8px;";
+            item.dataset.name = field.name;
+            item.dataset.label = field.label;
+            item.dataset.type = field.type;
+            item.dataset.required = field.required;
+            item.dataset.help_text = field.help_text;
+            item.dataset.options = JSON.stringify(field.options);
+
+            let optionsHtml = '';
+            if (field.type === 'select' || field.type === 'radio' || field.type === 'checkbox') {
+                optionsHtml = `<small class="text-muted d-block">Options: ${field.options ? field.options.join(', ') : ''}</small>`;
+            }
+
+            item.innerHTML = `
+                <div>
+                    <strong>${field.label}</strong> (${fieldTypeSelect.querySelector(`option[value="${field.type}"]`).textContent})
+                    ${!field.required ? '<span class="badge bg-secondary ms-2">Optional</span>' : ''}
+                    ${field.help_text ? `<small class="text-muted d-block">${field.help_text}</small>` : ''}
+                    ${optionsHtml}
+                </div>
+                <div>
+                    <button type="button" class="btn btn-sm btn-outline-info edit-field-btn me-2" data-index="${index}"><i class="fas fa-edit"></i></button>
+                    <button type="button" class="btn btn-sm btn-outline-danger remove-field-btn" data-index="${index}"><i class="fas fa-times"></i></button>
+                </div>
+            `;
+            formFieldsContainer.appendChild(item);
+        });
+        attachFieldEventListeners();
+    }
+
+    function attachFieldEventListeners() {
+        document.querySelectorAll('.remove-field-btn').forEach(button => {
+            button.onclick = function() {
+                const index = parseInt(this.dataset.index);
+                fields.splice(index, 1);
+                renderFields();
+                updateHiddenInput();
+            };
+        });
+
+        document.querySelectorAll('.edit-field-btn').forEach(button => {
+            button.onclick = function() {
+                const index = parseInt(this.dataset.index);
+                const fieldToEdit = fields[index];
+                
+                fieldNameInput.value = fieldToEdit.name;
+                fieldLabelInput.value = fieldToEdit.label;
+                fieldTypeSelect.value = fieldToEdit.type;
+                fieldHelpTextInput.value = fieldToEdit.help_text;
+                fieldRequiredCheckbox.checked = fieldToEdit.required;
+                editingFieldIndexInput.value = index; // Store index for editing
+
+                if (fieldToEdit.type === 'select' || fieldToEdit.type === 'radio' || fieldToEdit.type === 'checkbox') {
+                    optionsContainer.style.display = 'block';
+                    fieldOptionsInput.setAttribute('required', 'true');
+                    fieldOptionsInput.value = fieldToEdit.options ? fieldToEdit.options.join(', ') : '';
+                } else {
+                    optionsContainer.style.display = 'none';
+                    fieldOptionsInput.removeAttribute('required');
+                    fieldOptionsInput.value = '';
+                }
+                addFieldModal.show();
+            };
+        });
+    }
+
+    // This function will be called when the modal is shown to reset the form if it's for adding a new field
+    document.getElementById('addFieldModal').addEventListener('show.bs.modal', function (event) {
+        // If the Save Field button was clicked without a data-index, it's a new field.
+        // Otherwise, it's an edit triggered by an edit button.
+        if (!event.relatedTarget || !event.relatedTarget.classList.contains('edit-field-btn')) {
+            fieldForm.reset();
+            fieldForm.classList.remove('was-validated');
+            optionsContainer.style.display = 'none';
+            fieldOptionsInput.removeAttribute('required');
+            editingFieldIndexInput.value = ''; // Clear editing index for new field
+            fieldRequiredCheckbox.checked = true; // Default to required
+        }
+    });
+
+    function updateHiddenInput() {
+        const orderedFields = [];
+        formFieldsContainer.querySelectorAll('.form-field-item').forEach(item => {
+            orderedFields.push({
+                name: item.dataset.name,
+                label: item.dataset.label,
+                type: item.dataset.type,
+                required: item.dataset.required === 'true',
+                help_text: item.dataset.help_text,
+                options: JSON.parse(item.dataset.options || 'null')
+            });
+        });
+        fieldsDataInput.value = JSON.stringify(orderedFields);
+        fields = orderedFields; // Keep the 'fields' array in sync with the DOM order
+    }
+
+    // Initial render of fields on page load
+    renderFields();
+
+});
+</script>
+{% endblock %} 

@@ -1,0 +1,164 @@
+{% extends 'users/base.html' %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8 text-gray-100">
+    <!-- Hero Section -->
+    <div class="max-w-4xl mx-auto mb-8">
+        <div class="relative bg-gradient-to-br from-purple-700 to-blue-600 text-white p-8 rounded-2xl shadow-xl overflow-hidden">
+            <div class="absolute top-0 right-0 w-64 h-64 bg-purple-500 rounded-full opacity-30 blur-3xl"></div>
+            <div class="relative z-10">
+                <h1 class="text-4xl font-bold mb-4">Create Your Job Posting</h1>
+                <p class="text-lg opacity-80">Start by providing the basic details of your job opening. We'll help you create an attractive and effective job posting.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form Section -->
+    <div class="max-w-2xl mx-auto">
+        <div class="bg-gray-800 rounded-xl shadow-xl border border-gray-700">
+            <div class="px-6 py-4 border-b border-gray-700">
+                <h2 class="text-xl font-semibold text-white">Job Details</h2>
+                <p class="text-gray-400 text-sm mt-1">Fill in the basic information about your job opening</p>
+            </div>
+            
+            <form method="post" class="p-6 space-y-6">
+                {% csrf_token %}
+                
+                <!-- Job Title -->
+                <div class="space-y-2">
+                    <label for="title" class="block text-sm font-medium text-gray-300">
+                        Job Title <span class="text-red-400">*</span>
+                    </label>
+                    <input type="text" 
+                           name="title" 
+                           id="title" 
+                           required
+                           class="w-full bg-gray-700 border-gray-600 text-white rounded-lg shadow-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 sm:text-sm py-2.5 px-3"
+                           placeholder="e.g., Senior Software Engineer">
+                </div>
+
+                <!-- Job Type -->
+                <div class="space-y-2">
+                    <label for="job_type" class="block text-sm font-medium text-gray-300">
+                        Job Type <span class="text-red-400">*</span>
+                    </label>
+                    <select name="job_type" 
+                            id="job_type" 
+                            required
+                            class="w-full bg-gray-700 border-gray-600 text-white rounded-lg shadow-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 sm:text-sm py-2.5 px-3">
+                        <option value="">Select job type</option>
+                        <option value="FULL_TIME">Full Time</option>
+                        <option value="PART_TIME">Part Time</option>
+                        <option value="CONTRACT">Contract</option>
+                        <option value="INTERNSHIP">Internship</option>
+                    </select>
+                </div>
+
+                <!-- Experience Level -->
+                <div class="space-y-2">
+                    <label for="experience_level" class="block text-sm font-medium text-gray-300">
+                        Experience Level <span class="text-red-400">*</span>
+                    </label>
+                    <select name="experience_level" 
+                            id="experience_level" 
+                            required
+                            class="w-full bg-gray-700 border-gray-600 text-white rounded-lg shadow-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 sm:text-sm py-2.5 px-3">
+                        <option value="">Select experience level</option>
+                        <option value="ENTRY">Entry Level</option>
+                        <option value="MID">Mid Level</option>
+                        <option value="SENIOR">Senior Level</option>
+                        <option value="EXECUTIVE">Executive Level</option>
+                    </select>
+                </div>
+
+                <!-- Location -->
+                <div class="space-y-2">
+                    <label for="location" class="block text-sm font-medium text-gray-300">
+                        Location <span class="text-red-400">*</span>
+                    </label>
+                    <input type="text" 
+                           name="location" 
+                           id="location" 
+                           required
+                           class="w-full bg-gray-700 border-gray-600 text-white rounded-lg shadow-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 sm:text-sm py-2.5 px-3"
+                           placeholder="e.g., New York, NY or Remote">
+                </div>
+
+                <!-- Salary Range -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="space-y-2">
+                        <label for="salary_min" class="block text-sm font-medium text-gray-300">
+                            Minimum Salary
+                        </label>
+                        <input type="number" 
+                               name="salary_min" 
+                               id="salary_min" 
+                               class="w-full bg-gray-700 border-gray-600 text-white rounded-lg shadow-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 sm:text-sm py-2.5 px-3"
+                               placeholder="e.g., 50000">
+                    </div>
+                    <div class="space-y-2">
+                        <label for="salary_max" class="block text-sm font-medium text-gray-300">
+                            Maximum Salary
+                        </label>
+                        <input type="number" 
+                               name="salary_max" 
+                               id="salary_max" 
+                               class="w-full bg-gray-700 border-gray-600 text-white rounded-lg shadow-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 sm:text-sm py-2.5 px-3"
+                               placeholder="e.g., 100000">
+                    </div>
+                </div>
+
+                <!-- Remote Work -->
+                <div class="flex items-center space-x-3">
+                    <input type="checkbox" 
+                           name="is_remote" 
+                           id="is_remote" 
+                           class="h-4 w-4 text-purple-600 focus:ring-purple-500 border-gray-600 rounded bg-gray-700">
+                    <label for="is_remote" class="text-sm font-medium text-gray-300">
+                        This is a remote position
+                    </label>
+                </div>
+
+                <!-- Job Description -->
+                <div class="space-y-2">
+                    <label for="description" class="block text-sm font-medium text-gray-300">
+                        Job Description <span class="text-red-400">*</span>
+                    </label>
+                    <textarea name="description" 
+                              id="description" 
+                              required
+                              rows="6"
+                              class="w-full bg-gray-700 border-gray-600 text-white rounded-lg shadow-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 sm:text-sm py-2.5 px-3"
+                              placeholder="Describe the role, responsibilities, and requirements..."></textarea>
+                </div>
+
+                <!-- Application Deadline -->
+                <div class="space-y-2">
+                    <label for="application_deadline" class="block text-sm font-medium text-gray-300">
+                        Application Deadline
+                    </label>
+                    <input type="date" 
+                           name="application_deadline" 
+                           id="application_deadline" 
+                           class="w-full bg-gray-700 border-gray-600 text-white rounded-lg shadow-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500 sm:text-sm py-2.5 px-3">
+                </div>
+
+                <!-- Form Actions -->
+                <div class="pt-6 border-t border-gray-700">
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <button type="submit" class="w-full sm:w-auto bg-gradient-to-br from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white px-6 py-3 rounded-lg font-semibold shadow-md transition duration-300 flex items-center justify-center">
+                            <span>Next: Add Application Fields</span>
+                            <svg class="ml-2 w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </button>
+                        <a href="{% url 'dashboard' %}" class="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 border border-gray-600 text-sm font-medium rounded-lg text-gray-300 bg-gray-700 hover:bg-gray-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500 focus:ring-offset-gray-800 transition duration-300">
+                            Cancel
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %} 

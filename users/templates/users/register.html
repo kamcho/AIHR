@@ -1,0 +1,136 @@
+{% extends 'users/base.html' %}
+{% load static %}
+
+{% block title %}Register - AICitizen{% endblock %}
+
+{% block content %}
+<div class="min-h-[calc(100vh-4rem)] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full space-y-8">
+        <div class="text-center">
+            <h2 class="text-3xl font-extrabold text-white mb-2">
+                Create Your Account
+            </h2>
+            <p class="text-gray-400">Join AICitizen to access government services</p>
+        </div>
+
+        <div class="bg-gray-800 rounded-lg shadow-xl p-8 border border-gray-700">
+            <form class="space-y-6" method="POST">
+                {% csrf_token %}
+                
+                {% if form.non_field_errors %}
+                <div class="rounded-md bg-red-500 p-4">
+                    <div class="flex">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-exclamation-circle text-white"></i>
+                        </div>
+                        <div class="ml-3">
+                            {% for error in form.non_field_errors %}
+                            <p class="text-sm text-white">{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="{{ form.first_name.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-1">First Name</label>
+                        <input type="text" name="{{ form.first_name.name }}" id="{{ form.first_name.id_for_label }}" required
+                               class="appearance-none block w-full px-3 py-2 border border-gray-700 
+                                      placeholder-gray-500 text-white bg-gray-700 rounded-md 
+                                      focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                               value="{{ form.first_name.value|default:'' }}">
+                        {% if form.first_name.errors %}
+                        <p class="mt-1 text-sm text-red-500">{{ form.first_name.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                    <div>
+                        <label for="{{ form.last_name.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-1">Last Name</label>
+                        <input type="text" name="{{ form.last_name.name }}" id="{{ form.last_name.id_for_label }}" required
+                               class="appearance-none block w-full px-3 py-2 border border-gray-700 
+                                      placeholder-gray-500 text-white bg-gray-700 rounded-md 
+                                      focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                               value="{{ form.last_name.value|default:'' }}">
+                        {% if form.last_name.errors %}
+                        <p class="mt-1 text-sm text-red-500">{{ form.last_name.errors.0 }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div>
+                    <label for="{{ form.id_number.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-1">ID Number</label>
+                    <input type="text" name="{{ form.id_number.name }}" id="{{ form.id_number.id_for_label }}" required
+                           class="appearance-none block w-full px-3 py-2 border border-gray-700 
+                                  placeholder-gray-500 text-white bg-gray-700 rounded-md 
+                                  focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                           value="{{ form.id_number.value|default:'' }}">
+                    {% if form.id_number.errors %}
+                    <p class="mt-1 text-sm text-red-500">{{ form.id_number.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label for="{{ form.email.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-1">Email</label>
+                    <input type="email" name="{{ form.email.name }}" id="{{ form.email.id_for_label }}" required
+                           class="appearance-none block w-full px-3 py-2 border border-gray-700 
+                                  placeholder-gray-500 text-white bg-gray-700 rounded-md 
+                                  focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                           value="{{ form.email.value|default:'' }}">
+                    {% if form.email.errors %}
+                    <p class="mt-1 text-sm text-red-500">{{ form.email.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label for="{{ form.phone.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-1">Phone Number</label>
+                    <input type="tel" name="{{ form.phone.name }}" id="{{ form.phone.id_for_label }}" required
+                           class="appearance-none block w-full px-3 py-2 border border-gray-700 
+                                  placeholder-gray-500 text-white bg-gray-700 rounded-md 
+                                  focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                           value="{{ form.phone.value|default:'' }}">
+                    {% if form.phone.errors %}
+                    <p class="mt-1 text-sm text-red-500">{{ form.phone.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label for="{{ form.password.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-1">Password</label>
+                    <input type="password" name="{{ form.password.name }}" id="{{ form.password.id_for_label }}" required
+                           class="appearance-none block w-full px-3 py-2 border border-gray-700 
+                                  placeholder-gray-500 text-white bg-gray-700 rounded-md 
+                                  focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    {% if form.password.errors %}
+                    <p class="mt-1 text-sm text-red-500">{{ form.password.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label for="{{ form.confirm_password.id_for_label }}" class="block text-sm font-medium text-gray-300 mb-1">Confirm Password</label>
+                    <input type="password" name="{{ form.confirm_password.name }}" id="{{ form.confirm_password.id_for_label }}" required
+                           class="appearance-none block w-full px-3 py-2 border border-gray-700 
+                                  placeholder-gray-500 text-white bg-gray-700 rounded-md 
+                                  focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                    {% if form.confirm_password.errors %}
+                    <p class="mt-1 text-sm text-red-500">{{ form.confirm_password.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <button type="submit" 
+                            class="w-full flex justify-center py-2 px-4 border border-transparent 
+                                   text-sm font-medium rounded-md text-white bg-blue-600 
+                                   hover:bg-blue-700 focus:outline-none focus:ring-2 
+                                   focus:ring-offset-2 focus:ring-blue-500">
+                        <i class="fas fa-user-plus mr-2"></i>
+                        Create Account
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <div class="text-center text-sm text-gray-400">
+            <p>Already have an account? <a href="{% url 'users:login' %}" class="text-blue-400 hover:text-blue-300">Sign in</a></p>
+        </div>
+    </div>
+</div>
+{% endblock %} 
